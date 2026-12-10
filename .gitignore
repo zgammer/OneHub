@@ -1,0 +1,17 @@
+# Результаты сборки
+bin/
+obj/
+dist/
+installer/output/
+TestResults/
+
+# Настройки редакторов
+.vs/
+.idea/
+*.user
+*.suo
+.claude/
+
+# Прочее
+*.log
+Thumbs.db
