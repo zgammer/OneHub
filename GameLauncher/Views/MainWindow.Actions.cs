@@ -29,6 +29,7 @@ public partial class MainWindow
     {
         var selected = SelectedGame?.Game.Id;
         await _vm.ScanAsync();
+        if (!IsVisible) MemoryTrimmer.Trim();
         if (!IsVisible || _overlay.IsOpen || SearchBox.IsKeyboardFocused) return;
         var index = _vm.Games.ToList().FindIndex(g => g.Game.Id == selected);
         if (index >= 0) Select(index);

@@ -38,7 +38,7 @@ powershell -ExecutionPolicy Bypass -File .\publish.ps1
 powershell -ExecutionPolicy Bypass -File .\build-installer.ps1
 ```
 
-Готовый файл: `installer\output\OneHub-Setup-1.0.1.exe`. Номер версии задаётся в `installer\OneHub.iss`.
+Готовый файл: `installer\output\OneHub-Setup-1.0.2.exe`. Номер версии задаётся в `installer\OneHub.iss`.
 Права администратора не нужны. При удалении программы библиотека и настройки сохраняются.
 
 ## Управление

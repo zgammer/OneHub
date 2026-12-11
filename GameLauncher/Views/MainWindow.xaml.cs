@@ -35,6 +35,9 @@ public partial class MainWindow : Window
             if (!_overlay.IsOpen) FocusGrid();
         });
 
+        _vm.Suspend(); // окно ещё не показано
+        IsVisibleChanged += (_, args) => OnVisibilityChanged((bool)args.NewValue);
+
         PreviewKeyDown += OnKeyDown;
         StateChanged += (_, _) => UpdateMargin();
         SourceInitialized += (_, _) =>
@@ -45,6 +48,24 @@ public partial class MainWindow : Window
     }
 
     // ---------- показ и скрытие ----------
+
+    private string? _selectedBeforeHide;
+
+    private void OnVisibilityChanged(bool visible)
+    {
+        if (visible)
+        {
+            _vm.Resume();
+            var index = _vm.Games.ToList().FindIndex(g => g.Game.Id == _selectedBeforeHide);
+            if (index >= 0) GameList.SelectedIndex = index;
+            return;
+        }
+
+        _selectedBeforeHide = SelectedGame?.Game.Id;
+        _vm.Suspend();
+        // Когда сборка мусора и очистка пройдут после закрытия окна, картинки уже не нужны.
+        Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, MemoryTrimmer.Trim);
+    }
 
     public void ShowLauncher()
     {

@@ -5,7 +5,7 @@ dotnet test "$PSScriptRoot\GameLauncher.slnx"
 if ($LASTEXITCODE -ne 0) { throw 'Tests failed' }
 
 dotnet publish "$PSScriptRoot\GameLauncher\GameLauncher.csproj" -c Release -r win-x64 --self-contained `
-    -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=true `
+    -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:EnableCompressionInSingleFile=false `
     -o "$PSScriptRoot\dist"
 if ($LASTEXITCODE -ne 0) { throw 'Publish failed' }
 

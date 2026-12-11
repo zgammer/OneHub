@@ -44,8 +44,25 @@ public sealed class MainViewModel : ObservableObject
         ? "Игр пока нет. Нажмите «Найти игры» справа вверху."
         : "Ничего не найдено. Измените запрос или фильтр.";
 
+    /// <summary>Пока окно скрыто, список не строится и обложки не держатся в памяти.</summary>
+    public bool Suspended { get; private set; }
+
+    public void Suspend()
+    {
+        Suspended = true;
+        Games.Clear();
+        foreach (var vm in _cache.Values) vm.ReleaseCover();
+    }
+
+    public void Resume()
+    {
+        Suspended = false;
+        Refresh();
+    }
+
     public void Refresh()
     {
+        if (Suspended) return;
         var wanted = LibraryQuery.Apply(_store.Games, _store.Settings, Search).ToList();
         Games.Clear();
         foreach (var game in wanted)

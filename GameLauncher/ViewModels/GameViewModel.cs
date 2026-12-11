@@ -39,6 +39,13 @@ public sealed class GameViewModel(Game game) : ObservableObject
 
     public void Refresh() => Raise(string.Empty);
 
+    /// <summary>Выгружает картинку из памяти; при следующем показе она прочитается с диска.</summary>
+    public void ReleaseCover()
+    {
+        _cover = null;
+        _loadedPath = null;
+    }
+
     private static ImageSource? Load(string? path)
     {
         if (!File.Exists(path)) return null;
