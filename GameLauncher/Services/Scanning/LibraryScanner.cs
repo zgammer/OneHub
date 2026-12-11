@@ -85,7 +85,12 @@ public static class LibraryScanner
         Path.TrimEndingDirectorySeparator(a).Equals(Path.TrimEndingDirectorySeparator(b),
             StringComparison.OrdinalIgnoreCase);
 
-    private static bool Exists(Game g) => g.Source == GameSource.File
-        ? File.Exists(g.ExeOverride ?? g.ExePath)
-        : Directory.Exists(g.InstallDir);
+    private static bool Exists(Game g)
+    {
+        var path = g.Source == GameSource.File ? g.ExeOverride ?? g.ExePath : g.InstallDir;
+        // Диск не подключён (внешний или ещё не готов после включения ПК) — игру не удаляем.
+        var drive = Path.GetPathRoot(path);
+        if (!string.IsNullOrEmpty(drive) && !Directory.Exists(drive)) return true;
+        return g.Source == GameSource.File ? File.Exists(path) : Directory.Exists(path);
+    }
 }

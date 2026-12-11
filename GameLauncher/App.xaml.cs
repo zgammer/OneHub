@@ -77,7 +77,7 @@ public partial class App : Application
 
         if (!store.Settings.FirstRunDone)
         {
-            AutostartService.Set(true);
+            if (!AutostartService.ChosenByInstaller) AutostartService.Set(true);
             store.Settings.FirstRunDone = true;
             store.Save();
             window.ShowLauncher();
@@ -86,8 +86,9 @@ public partial class App : Application
         else
         {
             AutostartService.RefreshPath();
-            _ = viewModel.LoadCoversAsync(); // догружаем то, что не загрузилось раньше
             if (!e.Args.Contains("--background")) window.ShowLauncher();
+            // Новые, перемещённые и удалённые игры; заодно догружаются недостающие обложки.
+            _ = window.ScanInBackgroundAsync();
         }
     }
 

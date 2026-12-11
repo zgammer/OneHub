@@ -24,6 +24,17 @@ public partial class MainWindow
         await _overlay.MessageAsync("Кнопка Xbox", GameBarHint);
     }
 
+    /// <summary>Поиск при запуске программы: не мешает и не сбивает выбранную игру.</summary>
+    public async Task ScanInBackgroundAsync()
+    {
+        var selected = SelectedGame?.Game.Id;
+        await _vm.ScanAsync();
+        if (!IsVisible || _overlay.IsOpen || SearchBox.IsKeyboardFocused) return;
+        var index = _vm.Games.ToList().FindIndex(g => g.Game.Id == selected);
+        if (index >= 0) Select(index);
+        else FocusGrid();
+    }
+
     // ---------- запуск ----------
 
     private void Launch(GameViewModel item)
@@ -163,7 +174,8 @@ public partial class MainWindow
 
     private async void View_Click(object sender, RoutedEventArgs e)
     {
-        var choice = await _overlay.MenuAsync("Вид", "Крупная сетка", "Средняя сетка", "Мелкая сетка");
+        var choice = await _overlay.ChoiceAsync("Вид", (int)_store.Settings.Grid,
+            "Крупная сетка", "Средняя сетка", "Мелкая сетка");
         if (choice < 0) return;
         _store.Settings.Grid = (GridSize)choice;
         _store.Save();

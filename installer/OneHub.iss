@@ -1,6 +1,6 @@
 ﻿; Установщик OneHub (Inno Setup 6). Собирается скриптом build-installer.ps1.
 #define AppName "OneHub"
-#define AppVersion "1.0.0"
+#define AppVersion "1.0.1"
 #define AppExe "OneHub.exe"
 
 [Setup]
@@ -30,7 +30,8 @@ AppMutex=OneHub.SingleInstance
 Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
 
 [Tasks]
-Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
+Name: "autostart"; Description: "Запускать {#AppName} при включении компьютера"; GroupDescription: "Автозагрузка:"
+Name: "desktopicon";Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
 [Files]
 Source: "..\dist\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
@@ -40,9 +41,13 @@ Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Registry]
-; Автозагрузку OneHub включает сам при первом запуске, а выключается она в его настройках.
-; Установщик только убирает эту запись при удалении программы.
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "{#AppName}"; Flags: dontcreatekey uninsdeletevalue
+; Галочка «Запускать при включении компьютера». Потом это меняется в настройках OneHub.
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{#AppName}"; ValueData: """{app}\{#AppExe}"" --background"; Flags: uninsdeletevalue; Tasks: autostart
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "{#AppName}"; Flags: deletevalue uninsdeletevalue; Tasks: not autostart
+; Снимаем отметку «выключено» из Диспетчера задач, если пользователь поставил галочку.
+Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"; ValueType: none; ValueName: "{#AppName}"; Flags: deletevalue; Tasks: autostart
+; Чтобы при первом запуске программа не включила автозагрузку вопреки выбору.
+Root: HKCU; Subkey: "Software\{#AppName}"; ValueType: dword; ValueName: "AutostartChosen"; ValueData: "1"; Flags: uninsdeletekey
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent

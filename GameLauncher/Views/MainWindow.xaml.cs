@@ -84,7 +84,7 @@ public partial class MainWindow : Window
 
     // ---------- сетка ----------
 
-    private double GridWidth => Math.Max(GameList.ActualWidth - 28, 300);
+    private double GridWidth => Math.Max(GameList.ActualWidth - 40, 300);
 
     private int Columns => GridLayout.Columns(GridWidth, _store.Settings.Grid);
 

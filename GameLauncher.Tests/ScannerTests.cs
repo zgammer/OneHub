@@ -127,6 +127,17 @@ public sealed class ScannerTests : IDisposable
     }
 
     [Fact]
+    public void Merge_keeps_games_on_a_disconnected_drive()
+    {
+        var letter = "ZYXWVUTSRQ".First(c => !Directory.Exists($@"{c}:\"));
+        var library = new List<Game> { new() { Id = "x", Name = "X", InstallDir = $@"{letter}:\Games\X" } };
+
+        LibraryScanner.Merge(library, Array.Empty<Game>(), DateTime.Now);
+
+        Assert.Single(library);
+    }
+
+    [Fact]
     public void Merge_keeps_user_edits_and_removes_only_deleted_games()
     {
         var kept = new Game { Id = "a", Name = "Old", CustomName = "Мое", Favorite = true, InstallDir = _root };

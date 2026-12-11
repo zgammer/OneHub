@@ -177,7 +177,8 @@
                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" SizeChanged="GameList_SizeChanged">
             <ListBox.ItemsPanel>
                 <ItemsPanelTemplate>
-                    <WrapPanel />
+                    <!-- Отступ, чтобы увеличенную выбранную карточку не обрезало краем списка -->
+                    <WrapPanel Margin="6,10" />
                 </ItemsPanelTemplate>
             </ListBox.ItemsPanel>
         </ListBox>

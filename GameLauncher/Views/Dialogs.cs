@@ -1,6 +1,7 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using System.Windows.Threading;
 
 namespace GameLauncher.Views;
 
@@ -28,21 +29,42 @@ public static class Dialogs
     };
 
     /// <returns>Номер пункта или -1, если меню закрыли.</returns>
-    public static Task<int> MenuAsync(this OverlayHost overlay, string title, params string[] items)
+    public static Task<int> MenuAsync(this OverlayHost overlay, string title, params string[] items) =>
+        overlay.ChoiceAsync(title, -1, items);
+
+    /// <summary>Меню, в котором пункт <paramref name="current"/> отмечен галочкой и выбран сразу.</summary>
+    public static Task<int> ChoiceAsync(this OverlayHost overlay, string title, int current, params string[] items)
     {
         var result = new TaskCompletionSource<int>();
         var panel = new StackPanel();
         for (var i = 0; i < items.Length; i++)
         {
             var index = i;
-            panel.Children.Add(MenuButton(items[i], () =>
+            var button = MenuButton(items[i], () =>
             {
                 overlay.Close();
                 result.TrySetResult(index);
-            }));
+            });
+            if (i == current) MarkCurrent(button, items[i]);
+            panel.Children.Add(button);
         }
         overlay.Open(title, panel, () => result.TrySetResult(-1));
+        if (current >= 0 && current < items.Length)
+            panel.Dispatcher.BeginInvoke(DispatcherPriority.Input, () => panel.Children[current].Focus());
         return result.Task;
+    }
+
+    private static void MarkCurrent(Button button, string text)
+    {
+        var accent = (System.Windows.Media.Brush)Application.Current.FindResource("AccentBrush");
+        var check = new TextBlock { Text = "✓", FontWeight = FontWeights.Bold };
+        DockPanel.SetDock(check, Dock.Right);
+        var row = new DockPanel();
+        row.Children.Add(check);
+        row.Children.Add(new TextBlock { Text = text, FontWeight = FontWeights.SemiBold });
+        button.Content = row;
+        button.Foreground = accent;
+        button.HorizontalContentAlignment = HorizontalAlignment.Stretch;
     }
 
     public static Task MessageAsync(this OverlayHost overlay, string title, string text)
