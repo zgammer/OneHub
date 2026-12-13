@@ -33,6 +33,10 @@ public sealed class CoverService(string dataDir)
                 EpicLibrary.Catalog(epic.ItemId)?.CoverUrl is { } epicCover)
                 image = await DownloadAsync(epicCover);
 
+            if (image is null && game.Source == GameSource.Epic &&
+                EpicLibrary.OldLauncherCoverUrl(game.InstallDir) is { } oldEpicCover)
+                image = await DownloadAsync(oldEpicCover);
+
             if (image is null && !string.IsNullOrWhiteSpace(steamGridDbKey))
                 image = await FromSteamGridDbAsync(game.DisplayName, steamGridDbKey.Trim());
 
@@ -69,9 +73,11 @@ public sealed class CoverService(string dataDir)
         using var key = Registry.CurrentUser.OpenSubKey(@"Software\Valve\Steam");
         if (key?.GetValue("SteamPath") is not string steam) return null;
         var dir = Path.Combine(steam, "appcache", "librarycache", appId);
-        return Directory.Exists(dir)
-            ? Directory.EnumerateFiles(dir, "library_600x900.jpg", SearchOption.AllDirectories).FirstOrDefault()
-            : null;
+        if (!Directory.Exists(dir)) return null;
+        // У новых игр вертикальный постер называется library_capsule.jpg.
+        return new[] { "library_600x900.jpg", "library_capsule.jpg" }
+            .SelectMany(name => Directory.EnumerateFiles(dir, name, SearchOption.AllDirectories))
+            .FirstOrDefault();
     }
 
     public async Task SetCustomAsync(Game game, string imagePath) =>

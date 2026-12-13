@@ -44,6 +44,19 @@ public class EpicTests
     }
 
     [Fact]
+    public void Old_launcher_catalog_gives_vertical_poster()
+    {
+        var base64 = Convert.ToBase64String("""
+            [{"id":"item1","title":"Fortnite","keyImages":[
+              {"type":"DieselGameBoxTall","url":"https://x/tall.jpg"}]}]
+            """u8);
+
+        Assert.Equal(new EpicCatalogEntry("Fortnite", "https://x/tall.jpg"),
+            EpicLibrary.ParseOldCatalog(base64, "item1"));
+        Assert.Null(EpicLibrary.ParseOldCatalog(base64, "unknown"));
+    }
+
+    [Fact]
     public void Store_search_takes_only_matching_titles_exact_first()
     {
         using var doc = JsonDocument.Parse("""
