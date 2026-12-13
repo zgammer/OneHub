@@ -18,6 +18,11 @@ public partial class MainWindow : Window
     private readonly CoverService _covers;
     private readonly OverlayHost _overlay;
 
+    private InputKind _device = InputKind.Xbox;
+
+    /// <summary>Какой геймпад использовать для подсказок, пока рука не легла на клавиатуру.</summary>
+    public InputKind PadDevice { get; set; } = InputKind.Xbox;
+
     public bool AllowClose { get; set; }
     public event Action? ExitRequested;
 
@@ -39,12 +44,23 @@ public partial class MainWindow : Window
         IsVisibleChanged += (_, args) => OnVisibilityChanged((bool)args.NewValue);
 
         PreviewKeyDown += OnKeyDown;
+        // Подсказки следуют за тем, чем пользователь управляет прямо сейчас.
+        PreviewKeyDown += (_, _) => SetDevice(InputKind.Keyboard);
+        PreviewMouseDown += (_, _) => SetDevice(InputKind.Keyboard);
+        Loaded += (_, _) => InputHints.Fill(HintsPanel, _device);
         StateChanged += (_, _) => UpdateMargin();
         SourceInitialized += (_, _) =>
         {
             WindowService.RoundCorners(this);
             UpdateMargin();
         };
+    }
+
+    private void SetDevice(InputKind device)
+    {
+        if (device == _device) return;
+        _device = device;
+        InputHints.Fill(HintsPanel, device);
     }
 
     // ---------- показ и скрытие ----------
@@ -245,6 +261,7 @@ public partial class MainWindow : Window
     {
         // В фоне кнопки принадлежат игре, а не лаунчеру.
         if (!IsVisible || !IsActive) return;
+        SetDevice(PadDevice);
 
         if (_overlay.IsOpen)
         {
