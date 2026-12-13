@@ -1,3 +1,4 @@
+using System.Collections.Concurrent;
 using System.Runtime.InteropServices;
 using Microsoft.Win32.SafeHandles;
 
@@ -17,6 +18,10 @@ public sealed class DualShockReader
 
     private readonly object _lock = new();
     private readonly Dictionary<string, Snapshot> _devices = new();
+    private readonly ConcurrentQueue<PadButton> _swipes = new();
+
+    /// <summary>Забирает очередное движение по сенсорной панели.</summary>
+    public bool TryTakeSwipe(out PadButton direction) => _swipes.TryDequeue(out direction);
 
     /// <summary>Объединённое состояние всех подключённых геймпадов Sony.</summary>
     public Snapshot Current
@@ -60,13 +65,26 @@ public sealed class DualShockReader
             using var handle = CreateFile(path, 0x80000000 /* GENERIC_READ */, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
             if (handle.IsInvalid) return;
             using var stream = new FileStream(handle, FileAccess.Read, 1, false);
-            var buffer = new byte[128];
+            // По Bluetooth геймпад сначала шлёт урезанный отчёт без сенсорной панели.
+            // Запрос калибровки переключает его на полный; по USB запрос ни на что не влияет.
+            var calibration = new byte[1024];
+            calibration[0] = 0x05;
+            HidD_GetFeature(handle, calibration, calibration.Length);
+
+            var swipe = new TouchSwipe();
+            var buffer = new byte[1024]; // полный Bluetooth-отчёт DualShock 4 длиннее 500 байт
             while (true)
             {
                 var n = stream.Read(buffer, 0, buffer.Length);
                 if (n <= 0) break;
-                if (Parse(buffer, n, DualSense.Contains(product)) is { } snapshot)
-                    lock (_lock) _devices[path] = snapshot;
+                var dualSense = DualSense.Contains(product);
+                if (Parse(buffer, n, dualSense) is not { } snapshot) continue;
+                lock (_lock) _devices[path] = snapshot;
+
+                // Пока панель нажата, палец не листает: иначе выбор уедет перед запуском.
+                var clicked = (snapshot.Buttons & 0x1000) != 0;
+                if (swipe.Update(clicked ? null : ParseTouch(buffer, n, dualSense)) is { } direction)
+                    _swipes.Enqueue(direction);
             }
         }
         catch (IOException) { }
@@ -122,8 +140,26 @@ public sealed class DualShockReader
         if ((face & 0x10) != 0) b |= 0x4000; // □ -> X
         if ((face & 0x80) != 0) b |= 0x8000; // △ -> Y
         if ((ps & 0x01) != 0) b |= 0x0400;   // PS
+        if ((ps & 0x02) != 0) b |= 0x1000;   // нажатие на сенсорную панель -> A
 
         return new Snapshot(b, (short)((lx - 128) * 256), (short)((128 - ly) * 256));
+    }
+
+    /// <summary>Первый палец на сенсорной панели; null, если её не касаются или в отчёте её нет.</summary>
+    public static TouchPoint? ParseTouch(byte[] r, int length, bool dualSense)
+    {
+        int o;
+        switch (r[0])
+        {
+            case 0x01 when length >= 64: o = 1; break; // USB
+            case 0x11 when !dualSense: o = 3; break;
+            case 0x31 when dualSense: o = 2; break;
+            default: return null;
+        }
+
+        var i = o + (dualSense ? 32 : 34);
+        if (i + 3 >= length || (r[i] & 0x80) != 0) return null;
+        return new TouchPoint(r[i] & 0x7F, r[i + 1] | (r[i + 2] & 0x0F) << 8, r[i + 2] >> 4 | r[i + 3] << 4);
     }
 
     // ---------- HID ----------
@@ -194,6 +230,9 @@ public sealed class DualShockReader
 
     [DllImport("hid.dll")]
     private static extern bool HidD_GetAttributes(SafeFileHandle handle, ref Attributes attributes);
+
+    [DllImport("hid.dll")]
+    private static extern bool HidD_GetFeature(SafeFileHandle handle, byte[] report, int length);
 
     [DllImport("setupapi.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     private static extern IntPtr SetupDiGetClassDevs(ref Guid guid, string? enumerator, IntPtr parent, uint flags);

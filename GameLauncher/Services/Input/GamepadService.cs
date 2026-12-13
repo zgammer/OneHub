@@ -106,6 +106,12 @@ public sealed class GamepadService
             };
             Handle(button, down, now);
         }
+
+        while (_sony.TryTakeSwipe(out var direction))
+        {
+            LastDevice = InputKind.PlayStation;
+            ButtonPressed?.Invoke(direction);
+        }
     }
 
     private void Handle(PadButton button, bool down, TimeSpan now)

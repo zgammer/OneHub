@@ -38,7 +38,7 @@ powershell -ExecutionPolicy Bypass -File .\publish.ps1
 powershell -ExecutionPolicy Bypass -File .\build-installer.ps1
 ```
 
-Готовый файл: `installer\output\OneHub-Setup-1.1.0.exe`. Номер версии задаётся в `installer\OneHub.iss`.
+Готовый файл: `installer\output\OneHub-Setup-1.1.1.exe`. Номер версии задаётся в `installer\OneHub.iss`.
 Права администратора не нужны. При удалении программы библиотека и настройки сохраняются.
 
 ## Управление
@@ -46,8 +46,8 @@ powershell -ExecutionPolicy Bypass -File .\build-installer.ps1
 | Действие | Джойстик | Клавиатура / мышь |
 |---|---|---|
 | Открыть / скрыть лаунчер | кнопка Xbox (в игре — удерживать 1 с) | Win+Ctrl+G |
-| Перемещение | крестовина, левый стик | стрелки / наведение |
-| Запустить игру | A | Enter / клик |
+| Перемещение | крестовина, левый стик, свайп по панели PlayStation | стрелки / наведение |
+| Запустить игру | A, нажатие на панель PlayStation | Enter / клик |
 | Назад, скрыть окно | B | Esc |
 | Меню игры | ☰ | правый клик |
 | Поиск в библиотеке | Y | Ctrl+F |
