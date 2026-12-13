@@ -96,6 +96,45 @@ public static class EpicLibrary
         }
     }
 
+    /// <summary>Постер игры, установленной через старый Epic Games Launcher.</summary>
+    public static string? OldLauncherCoverUrl(string installDir)
+    {
+        if (string.IsNullOrEmpty(installDir)) return null;
+        var data = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+            "Epic", "EpicGamesLauncher", "Data");
+        var manifests = Path.Combine(data, "Manifests");
+        var catalog = Path.Combine(data, "Catalog", "catcache.bin");
+        var wanted = Normalize(installDir);
+        try
+        {
+            if (!Directory.Exists(manifests) || !File.Exists(catalog)) return null;
+            foreach (var file in Directory.GetFiles(manifests, "*.item"))
+            {
+                using var doc = JsonDocument.Parse(ReadShared(file));
+                if (Text(doc.RootElement, "InstallLocation") is { } location &&
+                    Normalize(location).Equals(wanted, StringComparison.OrdinalIgnoreCase) &&
+                    Text(doc.RootElement, "CatalogItemId") is { } itemId)
+                    return ParseOldCatalog(ReadShared(catalog), itemId)?.CoverUrl;
+            }
+            return null;
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or JsonException or FormatException)
+        {
+            Trace.WriteLine("Каталог Epic не прочитан: " + e.Message);
+            return null;
+        }
+    }
+
+    /// <summary>catcache.bin — это JSON-массив игр, закодированный в Base64.</summary>
+    public static EpicCatalogEntry? ParseOldCatalog(string base64, string itemId)
+    {
+        using var doc = JsonDocument.Parse(Convert.FromBase64String(base64.Trim()));
+        foreach (var item in doc.RootElement.EnumerateArray())
+            if (Text(item, "id") == itemId)
+                return Entry(item);
+        return null;
+    }
+
     public static EpicCatalogEntry? ParseCatalog(string json, string itemId)
     {
         using var doc = JsonDocument.Parse(json);
@@ -104,6 +143,11 @@ public static class EpicLibrary
             !wrapper.TryGetProperty("item", out var item))
             return null;
 
+        return Entry(item);
+    }
+
+    private static EpicCatalogEntry Entry(JsonElement item)
+    {
         string? cover = null;
         if (item.TryGetProperty("keyImages", out var images) && images.ValueKind == JsonValueKind.Array)
             foreach (var image in images.EnumerateArray())
