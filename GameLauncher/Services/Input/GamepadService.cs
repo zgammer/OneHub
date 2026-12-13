@@ -4,6 +4,9 @@ using System.Windows.Threading;
 
 namespace GameLauncher.Services.Input;
 
+/// <summary>Какое устройство ввода сейчас в руках у пользователя.</summary>
+public enum InputKind { Keyboard, Xbox, PlayStation }
+
 public enum PadButton { Up, Down, Left, Right, A, B, X, Y, LB, RB, Menu, View }
 
 /// <summary>Опрашивает XInput-геймпады.</summary>
@@ -38,12 +41,16 @@ public sealed class GamepadService
     private readonly DispatcherTimer _timer = new() { Interval = TimeSpan.FromMilliseconds(30) };
     private readonly Stopwatch _clock = Stopwatch.StartNew();
     private readonly PressDetector _guide = new(TimeSpan.FromSeconds(1));
+    private readonly DualShockReader _sony = new();
     private readonly bool[] _connected = new bool[4];
     private readonly Dictionary<PadButton, TimeSpan> _held = new();
     private TimeSpan _nextConnectionCheck;
 
     /// <summary>Нужно ли удерживать кнопку Xbox (идёт игра).</summary>
     public Func<bool> RequireHold { get; set; } = () => false;
+
+    /// <summary>Тип геймпада, от которого пришло последнее нажатие.</summary>
+    public InputKind LastDevice { get; private set; } = InputKind.Xbox;
 
     public event Action? GuidePressed;
     public event Action<PadButton>? ButtonPressed;
@@ -58,7 +65,11 @@ public sealed class GamepadService
         var now = _clock.Elapsed;
         // Опрос пустых слотов дорогой, поэтому новые геймпады ищем раз в 2 секунды.
         var checkEmpty = now >= _nextConnectionCheck;
-        if (checkEmpty) _nextConnectionCheck = now + TimeSpan.FromSeconds(2);
+        if (checkEmpty)
+        {
+            _nextConnectionCheck = now + TimeSpan.FromSeconds(2);
+            _sony.Scan();
+        }
 
         ushort buttons = 0;
         short x = 0, y = 0;
@@ -71,6 +82,14 @@ public sealed class GamepadService
             if (Math.Abs((int)state.LeftX) > Math.Abs((int)x)) x = state.LeftX;
             if (Math.Abs((int)state.LeftY) > Math.Abs((int)y)) y = state.LeftY;
         }
+
+        var xboxButtons = buttons;
+        var sony = _sony.Current;
+        buttons |= sony.Buttons;
+        if (Math.Abs((int)sony.X) > Math.Abs((int)x)) x = sony.X;
+        if (Math.Abs((int)sony.Y) > Math.Abs((int)y)) y = sony.Y;
+        if (xboxButtons != 0) LastDevice = InputKind.Xbox;
+        else if (sony.Buttons != 0) LastDevice = InputKind.PlayStation;
 
         if (_guide.Update((buttons & Guide) != 0, now, RequireHold))
             GuidePressed?.Invoke();

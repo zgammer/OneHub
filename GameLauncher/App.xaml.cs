@@ -60,7 +60,11 @@ public partial class App : Application
             RequireHold = () => !window.IsActive && GameRunner.IsGameRunning(store.Games),
         };
         _gamepad.GuidePressed += window.Toggle;
-        _gamepad.ButtonPressed += window.HandleGamepad;
+        _gamepad.ButtonPressed += button =>
+        {
+            window.PadDevice = _gamepad.LastDevice;
+            window.HandleGamepad(button);
+        };
         _gamepad.Start();
 
         _hotkey = new HotkeyService(window);
