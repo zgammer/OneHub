@@ -1,6 +1,6 @@
 ﻿; Установщик OneHub (Inno Setup 6). Собирается скриптом build-installer.ps1.
 #define AppName "OneHub"
-#define AppVersion "1.1.1"
+#define AppVersion "1.1.2"
 #define AppExe "OneHub.exe"
 
 [Setup]
@@ -51,3 +51,25 @@ Root: HKCU; Subkey: "Software\{#AppName}"; ValueType: dword; ValueName: "Autosta
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
+
+[Code]
+// При удалении спрашивает, стирать ли данные. При тихом удалении данные остаются.
+procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
+begin
+  if CurUninstallStep <> usPostUninstall then
+    Exit;
+
+  // Автозагрузку могли включить уже из настроек программы, поэтому убираем её всегда.
+  RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', '{#AppName}');
+  RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run', '{#AppName}');
+
+  if SuppressibleMsgBox('Удалить все данные {#AppName}?' + #13#10 + #13#10 +
+      'Будут удалены библиотека, настройки, обложки и журнал ошибок. Вернуть их нельзя.' + #13#10 +
+      'Сами игры останутся на месте.',
+      mbConfirmation, MB_YESNO or MB_DEFBUTTON2, IDNO) = IDYES then
+  begin
+    DelTree(ExpandConstant('{localappdata}\{#AppName}'), True, True, True);
+    // Временные файлы, которые .NET распаковывает при запуске программы.
+    DelTree(ExpandConstant('{%TEMP}\.net\{#AppName}'), True, True, True);
+  end;
+end;
