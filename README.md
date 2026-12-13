@@ -50,12 +50,68 @@ dotnet run --project GameLauncher
 
 | Что собрали | Где лежит |
 |---|---|
-| Установщик | `installer\output\OneHub-Setup-1.1.2.exe` |
+| Установщик | `installer\output\OneHub-Setup-1.1.3.exe` |
 | Программа без установщика | `dist\OneHub.exe` |
 
 `OneHub.exe` работает сам по себе: .NET на компьютере для него не нужен.
 
 Номер версии задаётся в `installer\OneHub.iss`.
+
+### 4. Что проверяют тесты
+
+Тесты лежат в `GameLauncher.Tests` и запускаются при сборке установщика. Настоящие Steam, Epic и джойстики для них не нужны.
+
+**Epic Games** (`EpicTests.cs`)
+
+| Тест | Что проверяет |
+|---|---|
+| `Installations_log_keeps_latest_entry_and_drops_deleted` | из журнала установок берётся последняя запись, удалённые игры и битые строки пропускаются |
+| `Catalog_gives_title_and_vertical_poster` | из каталога берутся название и вертикальная обложка |
+| `Old_launcher_catalog_gives_vertical_poster` | то же для каталога в старом формате |
+| `Store_search_takes_only_matching_titles_exact_first` | при поиске обложки берутся только подходящие названия, точное — первым |
+| `Folder_entry_becomes_epic_game_without_duplicate` | игра, добавленная из папки и найденная в Epic, не задваивается и остаётся в избранном |
+
+**Поиск игр** (`ScannerTests.cs`)
+
+| Тест | Что проверяет |
+|---|---|
+| `Steam_manifest_is_parsed` | из файла игры Steam читаются название, папка и ссылка запуска |
+| `Steam_library_folders_are_parsed_with_escaped_slashes` | находятся все папки библиотеки Steam |
+| `Epic_manifest_is_parsed` | из файла игры Epic читаются название и путь к программе |
+| `Epic_addon_and_broken_file_are_skipped` | дополнения и повреждённые файлы не попадают в список |
+| `Picker_prefers_game_exe_over_installers_and_helpers` | запускается сама игра, а не установщик или служебная программа |
+| `Each_subfolder_is_one_game` | каждая подпапка с программой считается отдельной игрой |
+| `Folder_with_its_own_exe_is_a_single_game` | папка со своей программой — одна игра |
+| `Steam_folders_get_steam_badge` | игры из папки Steam получают значок Steam |
+| `Egstore_folder_gets_epic_badge_and_others_get_none` | значок Epic получают только игры Epic |
+| `Merge_keeps_games_on_a_disconnected_drive` | игры на отключённом диске не пропадают из списка |
+| `Merge_keeps_user_edits_and_removes_only_deleted_games` | при обновлении списка сохраняются своё название и избранное, убираются только удалённые игры |
+
+**Кнопка Xbox, список и сетка** (`LogicTests.cs`)
+
+| Тест | Что проверяет |
+|---|---|
+| `Outside_a_game_a_press_fires_once_immediately` | вне игры кнопка Xbox срабатывает сразу и один раз |
+| `In_a_game_a_short_press_is_ignored` | в игре короткое нажатие не открывает OneHub |
+| `In_a_game_holding_fires_once` | в игре удержание срабатывает один раз |
+| `Query_hides_hidden_games_and_filters_by_search_and_source` | скрытые игры не видны, поиск и фильтр по магазину работают |
+| `Epic_filter_includes_games_added_from_own_folder` | фильтр Epic показывает и игры Epic, добавленные из своей папки |
+| `Wide_screen_shows_six_large_or_eight_medium_posters_in_a_row` | на широком экране в ряду 6 крупных или 8 средних обложек |
+| `Posters_have_three_to_four_ratio` | обложки имеют пропорцию 3:4 |
+
+**Сенсорная панель PlayStation** (`TouchTests.cs`)
+
+| Тест | Что проверяет |
+|---|---|
+| `Swipe_steps_once_per_distance_and_restarts_after_lifting` | движение пальца переключает игры по шагам, новое касание не даёт скачка |
+| `Touch_position_is_read_from_the_report` | положение пальца верно читается у DualShock 4 и DualSense |
+
+**Кнопка Guide в Steam** (`SteamGuideTests.cs`)
+
+| Тест | Что проверяет |
+|---|---|
+| `Changes_only_the_guide_line` | в настройках Steam меняется только одна строка, незнакомый файл не трогается |
+| `Turns_the_button_off_and_on_in_steam_files` | настройка выключается и включается (на временной копии файлов) |
 
 ## Установка и запуск
 
@@ -94,8 +150,24 @@ dotnet run --project GameLauncher
 
 ## Xbox Game Bar
 
-Windows тоже реагирует на кнопку Xbox. Отключите это:
+Windows тоже реагирует на кнопку Xbox. Установщик отключает это сам, если стоит галочка
+«Не открывать Game Bar кнопкой Xbox». Включить обратно можно галочкой при удалении OneHub.
+Сам Game Bar по-прежнему открывается по `Win+G`.
+
+Без установщика отключите вручную:
 Параметры → Игры → Game Bar → «Разрешить геймпаду открывать Game Bar».
+
+## Steam Big Picture
+
+Steam тоже может открывать режим Big Picture по кнопке Xbox. В установщике для этого есть галочка
+«Не открывать Steam кнопкой Xbox» (по умолчанию снята). Если Steam запущен, установщик сам полностью его закроет.
+Включить обратно можно галочкой при удалении OneHub.
+
+Без установщика отключите вручную:
+Steam → Настройки → Контроллер → выключите переход в Steam по кнопке Guide
+(в английской версии «Guide button focuses Steam»).
+
+Если нажать кнопку Xbox, пока Steam запускается, Big Picture может открыться даже с этой настройкой.
 
 ## Где лежат файлы после установки
 
@@ -111,9 +183,13 @@ Windows тоже реагирует на кнопку Xbox. Отключите �
 
 Удалите OneHub через «Параметры → Приложения → Установленные приложения».
 
-В конце программа удаления спросит, стереть ли все данные:
+Откроется окно с галочками (все сняты):
 
-- **Да** — удаляются библиотека, настройки, обложки и журнал ошибок. Вернуть их нельзя.
-- **Нет** — данные остаются и пригодятся при повторной установке.
+| Галочка | Что делает |
+|---|---|
+| Включить кнопку Guide в Steam | включает переход в Steam по кнопке Xbox; запущенный Steam закроется |
+| Включить открытие Game Bar кнопкой Xbox | возвращает открытие Game Bar с джойстика |
+| Удалить полностью | стирает библиотеку, настройки, обложки и журнал ошибок. Вернуть их нельзя |
 
+Без галочек настройки Steam и Windows остаются как есть, а данные пригодятся при повторной установке.
 Сами игры не затрагиваются.

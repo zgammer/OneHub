@@ -25,6 +25,14 @@ public partial class App : Application
     {
         base.OnStartup(e);
 
+        // Команды установщика: выполнить и выйти, окно и трей не нужны.
+        var steamOn = e.Args.Contains("--steam-guide-on");
+        if (steamOn || e.Args.Contains("--steam-guide-off"))
+        {
+            Shutdown(SteamGuideButton.Run(steamOn));
+            return;
+        }
+
         // Вторая копия только просит первую показать окно.
         _mutex = new Mutex(true, MutexName, out var isFirst);
         if (!isFirst)

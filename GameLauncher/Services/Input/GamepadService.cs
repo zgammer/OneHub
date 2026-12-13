@@ -83,13 +83,14 @@ public sealed class GamepadService
             if (Math.Abs((int)state.LeftY) > Math.Abs((int)y)) y = state.LeftY;
         }
 
-        var xboxButtons = buttons;
         var sony = _sony.Current;
+        // Тип геймпада определяют и кнопки, и стик.
+        if (IsActive(buttons, x, y)) LastDevice = InputKind.Xbox;
+        else if (IsActive(sony.Buttons, sony.X, sony.Y)) LastDevice = InputKind.PlayStation;
+
         buttons |= sony.Buttons;
         if (Math.Abs((int)sony.X) > Math.Abs((int)x)) x = sony.X;
         if (Math.Abs((int)sony.Y) > Math.Abs((int)y)) y = sony.Y;
-        if (xboxButtons != 0) LastDevice = InputKind.Xbox;
-        else if (sony.Buttons != 0) LastDevice = InputKind.PlayStation;
 
         if (_guide.Update((buttons & Guide) != 0, now, RequireHold))
             GuidePressed?.Invoke();
@@ -113,6 +114,10 @@ public sealed class GamepadService
             ButtonPressed?.Invoke(direction);
         }
     }
+
+    // Порог тот же, что для перемещения: дрожание отпущенного стика не считается.
+    private static bool IsActive(ushort buttons, short x, short y) =>
+        buttons != 0 || Math.Abs((int)x) > StickThreshold || Math.Abs((int)y) > StickThreshold;
 
     private void Handle(PadButton button, bool down, TimeSpan now)
     {
