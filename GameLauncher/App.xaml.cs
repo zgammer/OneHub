@@ -49,7 +49,6 @@ public partial class App : Application
         var covers = new CoverService(store.DataDir);
         var viewModel = new MainViewModel(store, covers);
         var window = new MainWindow(viewModel, store, covers);
-        window.ExitRequested += ExitApp;
         _window = window;
 
         _showSignal = new EventWaitHandle(false, EventResetMode.AutoReset, ShowSignalName);
@@ -59,7 +58,6 @@ public partial class App : Application
         _tray = new TrayService(
             window.ShowLauncher,
             () => { window.ShowLauncher(); _ = window.FindGamesAsync(); },
-            () => { window.ShowLauncher(); window.OpenSettings(); },
             ExitApp);
 
         _gamepad = new GamepadService

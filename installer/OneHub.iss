@@ -1,6 +1,6 @@
 ﻿; Установщик OneHub (Inno Setup 6). Собирается скриптом build-installer.ps1.
 #define AppName "OneHub"
-#define AppVersion "1.1.4"
+#define AppVersion "1.1.5"
 #define AppExe "OneHub.exe"
 
 [Setup]
@@ -44,7 +44,7 @@ Name: "{autoprograms}\{#AppName}"; Filename: "{app}\{#AppExe}"
 Name: "{autodesktop}\{#AppName}"; Filename: "{app}\{#AppExe}"; Tasks: desktopicon
 
 [Registry]
-; Галочка «Запускать при включении компьютера». Потом это меняется в настройках OneHub.
+; Галочка «Запускать при включении компьютера». Потом это меняется в Диспетчере задач.
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "{#AppName}"; ValueData: """{app}\{#AppExe}"" --background"; Flags: uninsdeletevalue; Tasks: autostart
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: none; ValueName: "{#AppName}"; Flags: deletevalue uninsdeletevalue; Tasks: not autostart
 ; Снимаем отметку «выключено» из Диспетчера задач, если пользователь поставил галочку.
@@ -195,7 +195,7 @@ begin
 
   if CurUninstallStep = usPostUninstall then
   begin
-    // Автозагрузку могли включить уже из настроек программы, поэтому убираем её всегда.
+    // Автозагрузку могла включить сама программа, поэтому убираем её всегда.
     RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Run', '{#AppName}');
     RegDeleteValue(HKCU, 'Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run', '{#AppName}');
 

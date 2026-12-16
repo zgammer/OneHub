@@ -7,12 +7,11 @@ public sealed class TrayService : IDisposable
 {
     private readonly WinForms.NotifyIcon _icon;
 
-    public TrayService(Action open, Action findGames, Action settings, Action exit)
+    public TrayService(Action open, Action findGames, Action exit)
     {
         var menu = new WinForms.ContextMenuStrip();
         menu.Items.Add("Открыть", null, (_, _) => open());
         menu.Items.Add("Найти игры", null, (_, _) => findGames());
-        menu.Items.Add("Настройки", null, (_, _) => settings());
         menu.Items.Add(new WinForms.ToolStripSeparator());
         menu.Items.Add("Выход", null, (_, _) => exit());
 

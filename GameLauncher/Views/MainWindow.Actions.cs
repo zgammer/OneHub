@@ -2,7 +2,6 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
-using System.Windows.Input;
 using GameLauncher.Models;
 using GameLauncher.Services;
 using GameLauncher.Services.Scanning;
@@ -243,57 +242,5 @@ public partial class MainWindow
         _overlay.Open("Фильтр и сортировка", panel);
         // Кнопки «Готово» нет: мышью панель закрывается щелчком мимо неё.
         _overlay.ClosesOnOutsideClick = true;
-    }
-
-    // ---------- настройки ----------
-
-    public void OpenSettings()
-    {
-        var settings = _store.Settings;
-        var panel = new StackPanel();
-
-        var autostart = new CheckBox
-        {
-            Content = "Запускать вместе с Windows",
-            IsChecked = AutostartService.IsEnabled,
-        };
-        autostart.Checked += (_, _) => AutostartService.Set(true);
-        autostart.Unchecked += (_, _) => AutostartService.Set(false);
-        panel.Children.Add(autostart);
-
-        panel.Children.Add(Dialogs.Note(
-            "Ключ SteamGridDB — нужен для обложек игр не из Steam (steamgriddb.com → Preferences → API)."));
-        var key = new TextBox { Text = settings.SteamGridDbKey, Margin = new Thickness(0, 0, 0, 6) };
-        key.LostKeyboardFocus += (_, _) =>
-        {
-            if (settings.SteamGridDbKey == key.Text.Trim()) return;
-            settings.SteamGridDbKey = key.Text.Trim();
-            _store.Save();
-            _ = _vm.LoadCoversAsync();
-        };
-        panel.Children.Add(key);
-
-        if (settings.Folders.Count > 0)
-            panel.Children.Add(Dialogs.Note("Папки с играми (нажмите, чтобы убрать из поиска)"));
-        foreach (var folder in settings.Folders.ToList())
-            panel.Children.Add(Dialogs.MenuButton("✕ " + folder, () =>
-            {
-                settings.Folders.Remove(folder);
-                _store.Save();
-                OpenSettings();
-            }));
-
-        panel.Children.Add(Dialogs.Note(GameBarHint));
-        panel.Children.Add(Dialogs.MenuButton("Открыть настройки Game Bar", () =>
-            Process.Start(new ProcessStartInfo("ms-settings:gaming-gamebar") { UseShellExecute = true })?.Dispose()));
-
-        panel.Children.Add(Dialogs.MenuButton("Выйти из программы", () => ExitRequested?.Invoke()));
-        panel.Children.Add(Dialogs.MenuButton("Готово", () =>
-        {
-            // Снятие фокуса сохраняет ключ, если он ещё в поле ввода.
-            Keyboard.ClearFocus();
-            _overlay.Close();
-        }, accent: true));
-        _overlay.Open("Настройки", panel);
     }
 }

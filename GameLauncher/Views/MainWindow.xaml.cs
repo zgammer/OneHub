@@ -24,7 +24,6 @@ public partial class MainWindow : Window
     public InputKind PadDevice { get; set; } = InputKind.Xbox;
 
     public bool AllowClose { get; set; }
-    public event Action? ExitRequested;
 
     public MainWindow(MainViewModel vm, LibraryStore store, CoverService covers)
     {
