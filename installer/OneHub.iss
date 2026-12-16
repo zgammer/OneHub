@@ -1,6 +1,6 @@
 ﻿; Установщик OneHub (Inno Setup 6). Собирается скриптом build-installer.ps1.
 #define AppName "OneHub"
-#define AppVersion "1.1.3"
+#define AppVersion "1.1.4"
 #define AppExe "OneHub.exe"
 
 [Setup]

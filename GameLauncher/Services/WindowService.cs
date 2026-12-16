@@ -17,7 +17,13 @@ public static class WindowService
     [DllImport("kernel32.dll")] private static extern uint GetCurrentThreadId();
     [DllImport("dwmapi.dll")] private static extern int DwmSetWindowAttribute(IntPtr hWnd, int attribute, ref int value, int size);
 
+    [DllImport("user32.dll", EntryPoint = "GetWindowLongPtrW")] private static extern IntPtr GetWindowLongPtr(IntPtr hWnd, int index);
+    [DllImport("user32.dll", EntryPoint = "SetWindowLongPtrW")] private static extern IntPtr SetWindowLongPtr(IntPtr hWnd, int index, IntPtr value);
+
     private const int SwRestore = 9;
+    private const int GwlExStyle = -20;
+    private const long WsExToolWindow = 0x80;
+    private const long WsExAppWindow = 0x40000;
     private static IntPtr _previous;
 
     public static void BringToFront(Window window)
@@ -47,6 +53,14 @@ public static class WindowService
         if (IsIconic(_previous)) ShowWindow(_previous, SwRestore);
         SetForegroundWindow(_previous);
         _previous = IntPtr.Zero;
+    }
+
+    /// <summary>Убирает окно из Alt+Tab, Win+Tab и с панели задач.</summary>
+    public static void HideFromAltTab(Window window)
+    {
+        var handle = new WindowInteropHelper(window).EnsureHandle();
+        var style = GetWindowLongPtr(handle, GwlExStyle).ToInt64();
+        SetWindowLongPtr(handle, GwlExStyle, new IntPtr((style | WsExToolWindow) & ~WsExAppWindow));
     }
 
     /// <summary>Скруглённые углы Windows 11.</summary>

@@ -40,6 +40,11 @@ public partial class MainWindow : Window
             if (!_overlay.IsOpen) FocusGrid();
         });
 
+        OverlayRoot.MouseLeftButtonDown += (_, args) =>
+        {
+            if (args.OriginalSource == OverlayRoot && _overlay.ClosesOnOutsideClick) _overlay.Cancel();
+        };
+
         _vm.Suspend(); // окно ещё не показано
         IsVisibleChanged += (_, args) => OnVisibilityChanged((bool)args.NewValue);
 
@@ -52,6 +57,7 @@ public partial class MainWindow : Window
         SourceInitialized += (_, _) =>
         {
             WindowService.RoundCorners(this);
+            WindowService.HideFromAltTab(this);
             UpdateMargin();
         };
     }
@@ -332,7 +338,7 @@ public partial class MainWindow : Window
 
     private void MoveToolbar(int step)
     {
-        Control[] items = { SearchBox, ViewButton, FilterButton, ScanButton, SettingsButton };
+        Control[] items = { SearchBox, ViewButton, FilterButton, ScanButton };
         var current = Array.FindIndex(items, i => i.IsKeyboardFocused);
         var next = current < 0 ? (step > 0 ? 0 : items.Length - 1) : (current + step + items.Length) % items.Length;
         items[next].Focus();

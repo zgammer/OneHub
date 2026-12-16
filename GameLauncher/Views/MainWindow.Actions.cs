@@ -2,6 +2,7 @@ using System.ComponentModel;
 using System.Diagnostics;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Input;
 using GameLauncher.Models;
 using GameLauncher.Services;
 using GameLauncher.Services.Scanning;
@@ -229,21 +230,22 @@ public partial class MainWindow
         Sort("Недавно запущенные", SortMode.RecentlyPlayed);
         Sort("Недавно добавленные", SortMode.RecentlyAdded);
 
-        panel.Children.Add(Dialogs.MenuButton("Сбросить фильтр", () =>
+        var reset = Dialogs.MenuButton("Сбросить фильтр", () =>
         {
             settings.Sources.Clear();
             settings.FavoritesOnly = false;
             settings.ShowHidden = false;
             Apply();
             OpenFilter();
-        }));
-        panel.Children.Add(Dialogs.MenuButton("Готово", _overlay.Close, accent: true));
+        });
+        reset.Style = (Style)FindResource("DangerButton");
+        panel.Children.Add(reset);
         _overlay.Open("Фильтр и сортировка", panel);
+        // Кнопки «Готово» нет: мышью панель закрывается щелчком мимо неё.
+        _overlay.ClosesOnOutsideClick = true;
     }
 
     // ---------- настройки ----------
-
-    private void Settings_Click(object sender, RoutedEventArgs e) => OpenSettings();
 
     public void OpenSettings()
     {
@@ -288,8 +290,8 @@ public partial class MainWindow
         panel.Children.Add(Dialogs.MenuButton("Выйти из программы", () => ExitRequested?.Invoke()));
         panel.Children.Add(Dialogs.MenuButton("Готово", () =>
         {
-            // Перевод фокуса сохраняет ключ, если он ещё в поле ввода.
-            SettingsButton.Focus();
+            // Снятие фокуса сохраняет ключ, если он ещё в поле ввода.
+            Keyboard.ClearFocus();
             _overlay.Close();
         }, accent: true));
         _overlay.Open("Настройки", panel);

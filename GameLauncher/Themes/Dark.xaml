@@ -94,6 +94,19 @@
         <Setter Property="Margin" Value="0,0,0,6" />
     </Style>
 
+    <!-- Кнопка сброса: красная, при выборе с джойстика светлее и с рамкой -->
+    <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource MenuButton}">
+        <Setter Property="Background" Value="#C9353F" />
+        <Setter Property="Foreground" Value="White" />
+        <Setter Property="BorderBrush" Value="#C9353F" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Style.Triggers>
+            <Trigger Property="IsKeyboardFocused" Value="True">
+                <Setter Property="Background" Value="#E5484D" />
+            </Trigger>
+        </Style.Triggers>
+    </Style>
+
     <Style x:Key="CaptionButton" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="BorderBrush" Value="Transparent" />

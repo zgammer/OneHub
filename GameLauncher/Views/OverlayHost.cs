@@ -16,6 +16,9 @@ public sealed class OverlayHost(FrameworkElement root, TextBlock title, ContentC
     public bool IsOpen => root.Visibility == Visibility.Visible;
     public event Action? Closed;
 
+    /// <summary>Закрывать ли панель щелчком по затемнённому фону. Сбрасывается при каждом открытии.</summary>
+    public bool ClosesOnOutsideClick { get; set; }
+
     public void Open(string heading, FrameworkElement body, Action? onCancel = null)
     {
         var previous = _onCancel;
@@ -23,6 +26,7 @@ public sealed class OverlayHost(FrameworkElement root, TextBlock title, ContentC
         previous?.Invoke();
 
         _onCancel = onCancel;
+        ClosesOnOutsideClick = false;
         title.Text = heading;
         content.Content = body;
         root.Visibility = Visibility.Visible;

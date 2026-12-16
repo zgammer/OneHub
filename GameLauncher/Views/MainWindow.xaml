@@ -153,7 +153,7 @@
                         </StackPanel>
                     </Button>
 
-                    <Button x:Name="ScanButton" Style="{StaticResource AccentButton}" Margin="0,0,10,0"
+                    <Button x:Name="ScanButton" Style="{StaticResource AccentButton}"
                             Click="Scan_Click">
                         <StackPanel Orientation="Horizontal">
                             <!-- Папка -->
@@ -162,10 +162,6 @@
                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
                             <TextBlock Text="Найти игры" />
                         </StackPanel>
-                    </Button>
-
-                    <Button x:Name="SettingsButton" Click="Settings_Click" ToolTip="Настройки">
-                        <TextBlock Text="&#xE713;" FontFamily="Segoe MDL2 Assets" />
                     </Button>
                 </StackPanel>
             </DockPanel>
