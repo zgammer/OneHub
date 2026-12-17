@@ -62,7 +62,8 @@ public partial class MainWindow
     public async Task FindGamesAsync()
     {
         var choice = await _overlay.MenuAsync("Найти игры",
-            "Найти автоматически", "Указать папку с играми", "Указать файл игры (.exe)");
+            "Найти автоматически", "Указать папку с играми", "Указать файл игры (.exe)",
+            "Добавить лаунчер Minecraft");
 
         if (choice == 0)
         {
@@ -85,13 +86,30 @@ public partial class MainWindow
         {
             var file = await _overlay.PickPathAsync("Файл игры", PickKind.Exe);
             if (file is null) return;
-            AddFile(file);
+            AddGame(FolderScanner.FromFile(file));
+        }
+        else if (choice == 3)
+        {
+            await AddMinecraftAsync();
         }
     }
 
-    private void AddFile(string path)
+    private async Task AddMinecraftAsync()
     {
-        var game = FolderScanner.FromFile(path);
+        var launchers = await Task.Run(MinecraftLaunchers.Find);
+        if (launchers.Count == 0)
+        {
+            await _overlay.MessageAsync("Лаунчер не найден",
+                "Установите лаунчер Minecraft или добавьте его через «Указать файл игры (.exe)».");
+            return;
+        }
+
+        var choice = await _overlay.MenuAsync("Лаунчер Minecraft", launchers.Select(g => g.Name).ToArray());
+        if (choice >= 0) AddGame(launchers[choice]);
+    }
+
+    private void AddGame(Game game)
+    {
         var existing = _store.Games.FirstOrDefault(g => g.Id == game.Id);
         if (existing is null)
         {

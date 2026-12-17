@@ -87,10 +87,12 @@ public static class LibraryScanner
 
     private static bool Exists(Game g)
     {
-        var path = g.Source == GameSource.File ? g.ExeOverride ?? g.ExePath : g.InstallDir;
+        // У лаунчера из Microsoft Store нет .exe: проверяем папку его данных.
+        var file = g.Source == GameSource.File ? g.ExeOverride ?? g.ExePath : null;
+        var path = file ?? g.InstallDir;
         // Диск не подключён (внешний или ещё не готов после включения ПК) — игру не удаляем.
         var drive = Path.GetPathRoot(path);
         if (!string.IsNullOrEmpty(drive) && !Directory.Exists(drive)) return true;
-        return g.Source == GameSource.File ? File.Exists(path) : Directory.Exists(path);
+        return file is not null ? File.Exists(path) : Directory.Exists(path);
     }
 }

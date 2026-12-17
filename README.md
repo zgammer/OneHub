@@ -3,6 +3,7 @@
 Игровой лаунчер для Windows. Работает в фоне и собирает ваши игры в одном месте.
 
 - Сам находит игры Steam, Epic Games, GOG и из ваших папок.
+- Добавляет лаунчеры Minecraft: «Найти игры» → «Добавить лаунчер Minecraft».
 - Открывается кнопкой Xbox или PS на джойстике, а также сочетанием `Win+Ctrl+G`.
 - Управляется джойстиком, клавиатурой и мышью.
 
@@ -50,7 +51,7 @@ dotnet run --project GameLauncher
 
 | Что собрали | Где лежит |
 |---|---|
-| Установщик | `installer\output\OneHub-Setup-1.1.5.exe` |
+| Установщик | `installer\output\OneHub-Setup-1.1.6.exe` |
 | Программа без установщика | `dist\OneHub.exe` |
 
 `OneHub.exe` работает сам по себе: .NET на компьютере для него не нужен.
@@ -98,6 +99,14 @@ dotnet run --project GameLauncher
 | `Epic_filter_includes_games_added_from_own_folder` | фильтр Epic показывает и игры Epic, добавленные из своей папки |
 | `Wide_screen_shows_six_large_or_eight_medium_posters_in_a_row` | на широком экране в ряду 6 крупных или 8 средних обложек |
 | `Posters_have_three_to_four_ratio` | обложки имеют пропорцию 3:4 |
+
+**Лаунчеры Minecraft** (`MinecraftTests.cs`)
+
+| Тест | Что проверяет |
+|---|---|
+| `Launchers_are_recognized_by_shortcut_or_program_name` | лаунчеры Minecraft отличаются от других программ и удаляющих файлов |
+| `Shortcut_with_arguments_is_launched_itself` | ярлык с параметрами запускается как есть |
+| `Store_launcher_stays_in_library_while_installed` | лаунчер из Microsoft Store не пропадает из списка, пока установлен |
 
 **Сенсорная панель PlayStation** (`TouchTests.cs`)
 
