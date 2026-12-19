@@ -15,4 +15,6 @@ public sealed class Settings
     public HashSet<GameSource> Sources { get; set; } = new();
     public bool FavoritesOnly { get; set; }
     public bool ShowHidden { get; set; }
+    /// <summary>Игры, удалённые из библиотеки вручную: автопоиск их не возвращает.</summary>
+    public HashSet<string> RemovedIds { get; set; } = new();
 }

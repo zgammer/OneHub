@@ -51,7 +51,7 @@ dotnet run --project GameLauncher
 
 | Что собрали | Где лежит |
 |---|---|
-| Установщик | `installer\output\OneHub-Setup-1.1.6.exe` |
+| Установщик | `installer\output\OneHub-Setup-1.1.7.exe` |
 | Программа без установщика | `dist\OneHub.exe` |
 
 `OneHub.exe` работает сам по себе: .NET на компьютере для него не нужен.
@@ -78,6 +78,7 @@ dotnet run --project GameLauncher
 |---|---|
 | `Steam_manifest_is_parsed` | из файла игры Steam читаются название, папка и ссылка запуска |
 | `Steam_library_folders_are_parsed_with_escaped_slashes` | находятся все папки библиотеки Steam |
+| `Steam_tools_are_not_games` | OBS, Wallpaper Engine, Proton и другие программы Steam не попадают в список |
 | `Epic_manifest_is_parsed` | из файла игры Epic читаются название и путь к программе |
 | `Epic_addon_and_broken_file_are_skipped` | дополнения и повреждённые файлы не попадают в список |
 | `Picker_prefers_game_exe_over_installers_and_helpers` | запускается сама игра, а не установщик или служебная программа |
@@ -99,6 +100,16 @@ dotnet run --project GameLauncher
 | `Epic_filter_includes_games_added_from_own_folder` | фильтр Epic показывает и игры Epic, добавленные из своей папки |
 | `Wide_screen_shows_six_large_or_eight_medium_posters_in_a_row` | на широком экране в ряду 6 крупных или 8 средних обложек |
 | `Posters_have_three_to_four_ratio` | обложки имеют пропорцию 3:4 |
+
+**Тип приложений Steam** (`SteamAppInfoTests.cs`)
+
+| Тест | Что проверяет |
+|---|---|
+| `Types_are_read_from_inline_keys` | тип приложения читается из старого `appinfo.vdf` |
+| `Types_are_read_with_string_table` | то же для формата с таблицей имён |
+| `Unknown_format_gives_null` | непонятный файл не ломает поиск |
+| `Only_games_and_demos_are_games` | игрой считаются только «game» и «demo» |
+| `Type_is_found_after_appid_in_a_shard` | тип читается из новых файлов `appinfo_XX.vdf` |
 
 **Лаунчеры Minecraft** (`MinecraftTests.cs`)
 

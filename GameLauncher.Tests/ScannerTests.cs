@@ -39,6 +39,18 @@ public sealed class ScannerTests : IDisposable
         Assert.Equal("steam://rungameid/620", game.LaunchUri);
     }
 
+    [Theory]
+    [InlineData("1905180", "OBS Studio")]
+    [InlineData("431960", "Wallpaper Engine")]
+    [InlineData("1493710", "Proton Experimental")]
+    [InlineData("1628350", "Steam Linux Runtime 3.0 (sniper)")]
+    public void Steam_tools_are_not_games(string id, string name)
+    {
+        var text = $"\"AppState\" {{ \"appid\" \"{id}\" \"name\" \"{name}\" \"installdir\" \"x\" }}";
+
+        Assert.Null(SteamScanner.ParseManifest(text, @"C:\Steam\steamapps"));
+    }
+
     [Fact]
     public void Steam_library_folders_are_parsed_with_escaped_slashes()
     {

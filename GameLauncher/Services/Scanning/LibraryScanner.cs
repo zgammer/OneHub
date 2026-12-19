@@ -77,9 +77,15 @@ public static class LibraryScanner
         }
 
         // Убираем только то, что действительно исчезло с диска.
-        library.RemoveAll(g => !foundIds.Contains(g.Id) && !Exists(g));
+        library.RemoveAll(g => !foundIds.Contains(g.Id) && (!Exists(g) || IsSteamTool(g)));
         return added;
     }
+
+    /// <summary>Программа Steam (OBS и т.п.), попавшая в библиотеку до появления фильтра.</summary>
+    private static bool IsSteamTool(Game g) =>
+        g.Source == GameSource.Steam &&
+        (SteamScanner.LastRejected.Contains(g.Id) ||
+         (g.SteamAppId is { } id && !SteamScanner.IsGame(id, g.Name)));
 
     private static bool SameDir(string a, string b) => a.Length > 0 &&
         Path.TrimEndingDirectorySeparator(a).Equals(Path.TrimEndingDirectorySeparator(b),

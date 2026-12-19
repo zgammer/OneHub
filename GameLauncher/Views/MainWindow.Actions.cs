@@ -110,6 +110,7 @@ public partial class MainWindow
 
     private void AddGame(Game game)
     {
+        _store.Settings.RemovedIds.Remove(game.Id); // ручное добавление отменяет прежнее удаление
         var existing = _store.Games.FirstOrDefault(g => g.Id == game.Id);
         if (existing is null)
         {
@@ -138,7 +139,8 @@ public partial class MainWindow
             "Выбрать другой .exe",
             "Открыть папку",
             "Сменить обложку",
-            game.Hidden ? "Вернуть из скрытых" : "Скрыть");
+            game.Hidden ? "Вернуть из скрытых" : "Скрыть",
+            "Удалить из библиотеки");
 
         switch (choice)
         {
@@ -169,6 +171,18 @@ public partial class MainWindow
             case 6:
                 game.Hidden = !game.Hidden;
                 break;
+            case 7:
+                var sure = await _overlay.MenuAsync($"Удалить «{item.Name}» из библиотеки?",
+                    "Удалить", "Отмена");
+                if (sure != 0) return;
+                // Игра на диске остаётся нетронутой; автопоиск её больше не добавит.
+                _store.Games.Remove(game);
+                _store.Settings.RemovedIds.Add(game.Id);
+                _store.Save();
+                _vm.Refresh();
+                _vm.Status = "Удалено из библиотеки: " + item.Name;
+                FocusGrid();
+                return;
             default:
                 return;
         }

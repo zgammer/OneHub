@@ -87,7 +87,9 @@ public sealed class MainViewModel : ObservableObject
         {
             Status = "Ищу игры…";
             var folders = _store.Settings.Folders.ToList();
-            var found = await Task.Run(() => LibraryScanner.ScanAll(folders));
+            var removed = _store.Settings.RemovedIds;
+            var found = (await Task.Run(() => LibraryScanner.ScanAll(folders)))
+                .Where(g => !removed.Contains(g.Id)).ToList();
             var added = LibraryScanner.Merge(_store.Games, found, DateTime.Now);
             _store.Save();
             Refresh();
