@@ -23,6 +23,7 @@ public partial class App : Application
 
     protected override void OnStartup(StartupEventArgs e)
     {
+        Strings.Init();
         base.OnStartup(e);
 
         // Команды установщика: выполнить и выйти, окно и трей не нужны.

@@ -1,6 +1,7 @@
 <Window x:Class="GameLauncher.Views.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:loc="clr-namespace:GameLauncher"
         Title="OneHub" Icon="/Assets/OneHub.ico" Width="1280" Height="760" MinWidth="900" MinHeight="560"
         WindowStartupLocation="CenterScreen" WindowState="Maximized" WindowStyle="None"
         AllowsTransparency="True"
@@ -107,7 +108,7 @@
                 Background="{StaticResource PanelBrush}" BorderBrush="{StaticResource BorderBrush}"
                 BorderThickness="1">
             <DockPanel LastChildFill="False">
-                <TextBlock DockPanel.Dock="Left" Text="Библиотека" FontSize="22" FontWeight="SemiBold"
+                <TextBlock DockPanel.Dock="Left" Text="{x:Static loc:Strings.Library}" FontSize="22" FontWeight="SemiBold"
                            VerticalAlignment="Center" />
                 <StackPanel x:Name="Toolbar" DockPanel.Dock="Right" Orientation="Horizontal">
                     <Grid Width="260" Margin="0,0,10,0">
@@ -116,7 +117,7 @@
                         <TextBlock Text="&#xE721;" FontFamily="Segoe MDL2 Assets" Margin="14,0"
                                    VerticalAlignment="Center" HorizontalAlignment="Left" IsHitTestVisible="False"
                                    Foreground="{StaticResource MutedBrush}" />
-                        <TextBlock x:Name="SearchHint" Text="Поиск в библиотеке" Margin="38,0,0,0"
+                        <TextBlock x:Name="SearchHint" Text="{x:Static loc:Strings.SearchHint}" Margin="38,0,0,0"
                                    VerticalAlignment="Center" IsHitTestVisible="False"
                                    Foreground="{StaticResource MutedBrush}">
                             <TextBlock.Style>
@@ -132,7 +133,7 @@
                         </TextBlock>
                     </Grid>
 
-                    <Button x:Name="ViewButton" Margin="0,0,10,0" Click="View_Click" ToolTip="Вид">
+                    <Button x:Name="ViewButton" Margin="0,0,10,0" Click="View_Click" ToolTip="{x:Static loc:Strings.ViewTip}">
                         <TextBlock>
                             <Run Text="&#xF0E2;" FontFamily="Segoe MDL2 Assets" />
                             <Run Text=" ▾" />
@@ -143,7 +144,7 @@
                         <StackPanel Orientation="Horizontal">
                             <TextBlock Text="&#xE71C;" FontFamily="Segoe MDL2 Assets" VerticalAlignment="Center"
                                        Margin="0,0,8,0" />
-                            <TextBlock Text="Фильтр и сортировка" />
+                            <TextBlock Text="{x:Static loc:Strings.FilterAndSort}" />
                             <Border Margin="8,0,0,0" MinWidth="18" Height="18" CornerRadius="9"
                                     Background="{StaticResource AccentBrush}"
                                     Visibility="{Binding HasFilters, Converter={StaticResource Visible}}">
@@ -161,7 +162,7 @@
                             <Path Data="M1,2.5 H6 L8,4.5 H15 V13.5 H1 Z" Width="16" Height="16" Margin="0,0,8,0"
                                   VerticalAlignment="Center" StrokeThickness="1.5" StrokeLineJoin="Round"
                                   Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}" />
-                            <TextBlock Text="Найти игры" />
+                            <TextBlock Text="{x:Static loc:Strings.FindGames}" />
                         </StackPanel>
                     </Button>
                 </StackPanel>

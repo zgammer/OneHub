@@ -41,8 +41,8 @@ public sealed class MainViewModel : ObservableObject
     public bool IsEmpty => Games.Count == 0;
 
     public string EmptyText => _store.Games.Count == 0
-        ? "Игр пока нет. Нажмите «Найти игры» справа вверху."
-        : "Ничего не найдено. Измените запрос или фильтр.";
+        ? Strings.EmptyLibrary
+        : Strings.NothingFound;
 
     /// <summary>Пока окно скрыто, список не строится и обложки не держатся в памяти.</summary>
     public bool Suspended { get; private set; }
@@ -85,7 +85,7 @@ public sealed class MainViewModel : ObservableObject
         _scanning = true;
         try
         {
-            Status = "Ищу игры…";
+            Status = Strings.Searching;
             var folders = _store.Settings.Folders.ToList();
             var removed = _store.Settings.RemovedIds;
             var found = (await Task.Run(() => LibraryScanner.ScanAll(folders)))
@@ -93,7 +93,7 @@ public sealed class MainViewModel : ObservableObject
             var added = LibraryScanner.Merge(_store.Games, found, DateTime.Now);
             _store.Save();
             Refresh();
-            Status = $"Игр в библиотеке: {_store.Games.Count}, новых: {added}";
+            Status = Strings.LibraryStatus(_store.Games.Count, added);
             _ = LoadCoversAsync();
             return added;
         }

@@ -13,18 +13,18 @@ public static class InputHints
     {
         [InputKind.Xbox] = new[]
         {
-            ("ButtonA", "запустить"), ("ButtonB", "назад"), ("ButtonMenu", "меню игры"),
-            ("ButtonY", "поиск"), ("ButtonX", "фильтр"), ("ButtonView", "найти игры"),
+            ("ButtonA", Strings.HintLaunch), ("ButtonB", Strings.HintBack), ("ButtonMenu", Strings.HintGameMenu),
+            ("ButtonY", Strings.HintSearch), ("ButtonX", Strings.HintFilter), ("ButtonView", Strings.HintFindGames),
         },
         [InputKind.PlayStation] = new[]
         {
-            ("PsCross", "запустить"), ("PsCircle", "назад"), ("PsOptions", "меню игры"),
-            ("PsTriangle", "поиск"), ("PsSquare", "фильтр"), ("PsShare", "найти игры"),
+            ("PsCross", Strings.HintLaunch), ("PsCircle", Strings.HintBack), ("PsOptions", Strings.HintGameMenu),
+            ("PsTriangle", Strings.HintSearch), ("PsSquare", Strings.HintFilter), ("PsShare", Strings.HintFindGames),
         },
         [InputKind.Keyboard] = new[]
         {
-            ("Enter", "запустить"), ("Esc", "назад"), ("ПКМ", "меню игры"),
-            ("Ctrl+F", "поиск"), ("F5", "найти игры"),
+            ("Enter", Strings.HintLaunch), ("Esc", Strings.HintBack), (Strings.KeyRightClick, Strings.HintGameMenu),
+            ("Ctrl+F", Strings.HintSearch), ("F5", Strings.HintFindGames),
         },
     };
 

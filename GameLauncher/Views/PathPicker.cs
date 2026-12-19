@@ -28,9 +28,8 @@ public static class PathPicker
                 CheckFileExists = true,
                 InitialDirectory = initial ?? "",
                 Filter = kind == PickKind.Exe
-                    ? "Программы (*.exe)|*.exe|Все файлы (*.*)|*.*"
-                    : "Изображения (*.jpg;*.jpeg;*.png;*.bmp)|*.jpg;*.jpeg;*.png;*.bmp|Все файлы (*.*)|*.*",
-            };
+                    ? Strings.ExeFilter
+                    : Strings.ImageFilter,            };
             if ((owner is null ? dialog.ShowDialog() : dialog.ShowDialog(owner)) == true) path = dialog.FileName;
         }
 

@@ -72,7 +72,7 @@ public static class Dialogs
         var result = new TaskCompletionSource();
         var panel = new StackPanel();
         panel.Children.Add(Note(text));
-        panel.Children.Add(MenuButton("Понятно", () =>
+        panel.Children.Add(MenuButton(Strings.Understood, () =>
         {
             overlay.Close();
             result.TrySetResult();
@@ -95,7 +95,7 @@ public static class Dialogs
         box.KeyDown += (_, e) => { if (e.Key == Key.Enter) Accept(); };
         var panel = new StackPanel();
         panel.Children.Add(box);
-        panel.Children.Add(MenuButton("Сохранить", Accept, accent: true));
+        panel.Children.Add(MenuButton(Strings.Save, Accept, accent: true));
         overlay.Open(title, panel, () => result.TrySetResult(null));
         return result.Task;
     }

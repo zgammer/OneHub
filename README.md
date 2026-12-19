@@ -1,218 +1,228 @@
 # OneHub
 
-Игровой лаунчер для Windows. Работает в фоне и собирает ваши игры в одном месте.
+**English** | [Русский](README.ru.md)
 
-- Сам находит игры Steam, Epic Games, GOG и из ваших папок.
-- Добавляет лаунчеры Minecraft: «Найти игры» → «Добавить лаунчер Minecraft».
-- Открывается кнопкой Xbox или PS на джойстике, а также сочетанием `Win+Ctrl+G`.
-- Управляется джойстиком, клавиатурой и мышью.
+A game launcher for Windows. It runs in the background and gathers your games in one place.
+
+- Finds games from Steam, Epic Games, GOG and your own folders automatically.
+- Adds Minecraft launchers: "Find games" → "Add Minecraft launcher".
+- Opens with the Xbox or PS button on a controller, or with `Win+Ctrl+G`.
+- Works with a controller, keyboard and mouse.
+
+> The app is available in English and Russian. The installer asks for the language in its first window. Without the installer the language of Windows is used (Russian for a Russian Windows, otherwise English).
 
 
-## Установка и запуск
+## Installation and launch
 
-актуальная версия установщика OneHub [OneHub-Setup-1.1.8.exe](https://github.com/zgammer/OneHub/releases/download/v1.1.8/OneHub-Setup-1.1.8.exe)
+Latest installer: [OneHub-Setup-1.1.9.exe](https://github.com/zgammer/OneHub/releases/download/v1.1.9/OneHub-Setup-1.1.9.exe)
 
-> **Windows может показать предупреждение** «Система Windows защитила ваш компьютер».
-> Так бывает, потому что у OneHub нет платной цифровой подписи.
-> Нажмите **«Подробнее»** → **«Выполнить в любом случае»**.
-> Делайте это, только если скачали файл из этого репозитория или собрали его сами.
+> **Windows may show a warning**: "Windows protected your PC".
+> This happens because OneHub has no paid digital signature.
+> Click **"More info"** → **"Run anyway"**.
+> Do this only if you downloaded the file from this repository or built it yourself.
 
-**Через установщик** (рекомендуется): запустите `OneHub-Setup-….exe`. Права администратора не нужны.
-Программа установится в `%LOCALAPPDATA%\Programs\OneHub`, если не выбрать другую папку.
-Автозагрузка включается галочкой «Запускать OneHub при включении компьютера».
+**With the installer** (recommended): run `OneHub-Setup-….exe`. Administrator rights are not needed.
+The app is installed to `%LOCALAPPDATA%\Programs\OneHub` unless you choose another folder.
+Autostart is controlled by the "Run OneHub when the computer starts" checkbox.
 
-**Без установщика:** сначала положите `OneHub.exe` в постоянную папку, потом запустите.
-При первом запуске программа сама добавляет себя в автозагрузку.
+**Without the installer:** first put `OneHub.exe` in a permanent folder, then run it.
+On first launch the app adds itself to autostart.
 
-Отключить автозагрузку можно в Диспетчере задач, на вкладке «Автозагрузка приложений».
+You can disable autostart in Task Manager, on the "Startup apps" tab.
 
-При каждом запуске программа проверяет библиотеку: добавляет новые игры, обновляет пути
-и убирает удалённые. Игры с неподключённого диска остаются в списке.
+On every launch the app checks your library: it adds new games, updates paths
+and removes deleted ones. Games on a disconnected drive stay in the list.
 
-## Управление
+## Controls
 
-| Действие | Xbox | DualShock 4 / DualSense | Клавиатура / мышь |
+| Action | Xbox | DualShock 4 / DualSense | Keyboard / mouse |
 |---|---|---|---|
-| Открыть / скрыть лаунчер | кнопка Xbox | кнопка PS | Win+Ctrl+G |
-| Перемещение | крестовина, левый стик | крестовина, левый стик, свайп по сенсорной панели | стрелки / наведение |
-| Запустить игру | A | ✕ или нажатие на сенсорную панель | Enter / клик |
-| Назад, скрыть окно | B | ○ | Esc |
-| Меню игры | ☰ (Menu) | Options | правый клик |
-| Поиск в библиотеке | Y | △ | Ctrl+F |
-| Фильтр и сортировка | X | □ | кнопка вверху |
-| Верхняя панель | LB / RB | L1 / R1 | Tab |
-| Найти игры | ⧉ (View) | Share / Create | F5 |
+| Open / hide the launcher | Xbox button | PS button | Win+Ctrl+G |
+| Move | D-pad, left stick | D-pad, left stick, swipe on the touchpad | arrows / hover |
+| Launch a game | A | ✕ or press the touchpad | Enter / click |
+| Back, hide the window | B | ○ | Esc |
+| Game menu | ☰ (Menu) | Options | right click |
+| Search the library | Y | △ | Ctrl+F |
+| Filter and sort | X | □ | button at the top |
+| Top panel | LB / RB | L1 / R1 | Tab |
+| Find games | ⧉ (View) | Share / Create | F5 |
 
-Во время игры кнопку Xbox или PS нужно удерживать 1 секунду.
+While a game is running, hold the Xbox or PS button for 1 second.
 
 ## Xbox Game Bar
 
-Windows тоже реагирует на кнопку Xbox. Установщик отключает это сам, если стоит галочка
-«Не открывать Game Bar кнопкой Xbox». Включить обратно можно галочкой при удалении OneHub.
-Сам Game Bar по-прежнему открывается по `Win+G`.
+Windows also reacts to the Xbox button. The installer turns this off if the checkbox
+"Do not open Game Bar with the Xbox button" is ticked. You can turn it back on with a checkbox
+when uninstalling OneHub. Game Bar itself still opens with `Win+G`.
 
-Без установщика отключите вручную:
-Параметры → Игры → Game Bar → «Разрешить геймпаду открывать Game Bar».
+Without the installer, turn it off manually:
+Settings → Gaming → Game Bar → "Allow your controller to open Game Bar".
 
 ## Steam Big Picture
 
-Steam тоже может открывать режим Big Picture по кнопке Xbox. В установщике для этого есть галочка
-«Не открывать Steam кнопкой Xbox» (по умолчанию снята). Если Steam запущен, установщик сам полностью его закроет.
-Включить обратно можно галочкой при удалении OneHub.
+Steam can also open Big Picture mode with the Xbox button. The installer has a checkbox for this:
+"Do not open Steam with the Xbox button" (unticked by default). If Steam is running, the installer closes it completely.
+You can turn it back on with a checkbox when uninstalling OneHub.
 
-Без установщика отключите вручную:
-Steam → Настройки → Контроллер → выключите переход в Steam по кнопке Guide
-(в английской версии «Guide button focuses Steam»).
+Without the installer, turn it off manually:
+Steam → Settings → Controller → turn off switching to Steam with the Guide button
+("Guide button focuses Steam").
 
-Если нажать кнопку Xbox, пока Steam запускается, Big Picture может открыться даже с этой настройкой.
+If you press the Xbox button while Steam is starting, Big Picture may open even with this setting.
 
-## Где лежат файлы после установки
+## Where files are stored after installation
 
-| Что | Где |
+| What | Where |
 |---|---|
-| Сама программа (`OneHub.exe` и файлы удаления `unins000.*`) | `%LOCALAPPDATA%\Programs\OneHub` |
-| Библиотека и настройки (`library.json`), обложки (`covers`), журнал ошибок (`errors.log`) | `%LOCALAPPDATA%\OneHub` |
+| The program (`OneHub.exe` and the uninstall files `unins000.*`) | `%LOCALAPPDATA%\Programs\OneHub` |
+| Library and settings (`library.json`), covers (`covers`), error log (`errors.log`) | `%LOCALAPPDATA%\OneHub` |
 
-`%LOCALAPPDATA%` — это `C:\Users\<ваше имя>\AppData\Local`. Чтобы открыть папку, нажмите `Win+R`,
-вставьте путь и нажмите Enter.
+`%LOCALAPPDATA%` is `C:\Users\<your name>\AppData\Local`. To open a folder, press `Win+R`,
+paste the path and press Enter.
 
-## Удаление
+## Uninstallation
 
-Удалите OneHub через «Параметры → Приложения → Установленные приложения».
+Uninstall OneHub via "Settings → Apps → Installed apps".
 
-Откроется окно с галочками (все сняты):
+A window with checkboxes opens (all unticked):
 
-| Галочка | Что делает |
+| Checkbox | What it does |
 |---|---|
-| Включить кнопку Guide в Steam | включает переход в Steam по кнопке Xbox; запущенный Steam закроется |
-| Включить открытие Game Bar кнопкой Xbox | возвращает открытие Game Bar с джойстика |
-| Удалить полностью | стирает библиотеку, настройки, обложки и журнал ошибок. Вернуть их нельзя |
+| Enable the Guide button in Steam | turns on switching to Steam with the Xbox button; a running Steam is closed |
+| Enable opening Game Bar with the Xbox button | restores opening Game Bar from the controller |
+| Delete everything | erases the library, settings, covers and error log. This cannot be undone |
 
-Без галочек настройки Steam и Windows остаются как есть, а данные пригодятся при повторной установке.
-Сами игры не затрагиваются.
+With no checkboxes ticked, Steam and Windows settings stay as they are, and your data
+will be there if you reinstall. Your games are not touched.
 
-## Самостоятельная сборка
+## Building from source
 
-### 1. Что нужно для сборки
+### 1. What you need
 
-| Что | Зачем | Как установить |
+| What | Why | How to install |
 |---|---|---|
-| Windows 10 или 11 (64-бит) | программа работает только в Windows | — |
-| .NET 10 SDK | сборка программы | `winget install Microsoft.DotNet.SDK.10` |
-| Inno Setup 6 | нужен только для установщика | `winget install JRSoftware.InnoSetup` |
+| Windows 10 or 11 (64-bit) | the app only works on Windows | — |
+| .NET 10 SDK | building the app | `winget install Microsoft.DotNet.SDK.10` |
+| Inno Setup 6 | only needed for the installer | `winget install JRSoftware.InnoSetup` |
 
-После установки откройте новое окно PowerShell, чтобы команды стали доступны.
+After installing, open a new PowerShell window so the commands become available.
 
-### 2. Команды для сборки
+### 2. Build commands
 
-Все команды выполняются в папке проекта. Выберите то, что вам нужно.
+Run all commands in the project folder. Pick the one you need.
 
-Собрать установщик:
+Build the installer:
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\build-installer.ps1
 ```
 
-Собрать только `OneHub.exe`, без установщика (Inno Setup не нужен):
+Build only `OneHub.exe`, without the installer (Inno Setup not needed):
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\publish.ps1
 ```
 
-Запустить программу из исходников, чтобы проверить изменения:
+Run the app from source to check your changes:
 
 ```powershell
 dotnet run --project GameLauncher
 ```
 
-Обе команды сборки сначала запускают тесты. Если тесты не прошли, сборка останавливается.
+Both build commands run the tests first. If the tests fail, the build stops.
 
-Перед сборкой или запуском из исходников закройте OneHub: значок в трее → «Выход».
+Before building or running from source, close OneHub: tray icon → "Exit".
 
-### 3. Где находится собранное приложение
+### 3. Where the built app is
 
-Пути указаны от папки проекта.
+Paths are relative to the project folder.
 
-| Что собрали | Где лежит |
+| What you built | Where it is |
 |---|---|
-| Установщик | `installer\output\OneHub-Setup-1.1.8.exe` |
-| Программа без установщика | `dist\OneHub.exe` |
+| Installer | `installer\output\OneHub-Setup-1.1.9.exe` |
+| Program without installer | `dist\OneHub.exe` |
 
-`OneHub.exe` работает сам по себе: .NET на компьютере для него не нужен.
+`OneHub.exe` is self-contained: .NET is not needed on the computer.
 
-Номер версии задаётся в `installer\OneHub.iss`.
+The version number is set in `installer\OneHub.iss`.
 
-### 4. Что проверяют тесты
+### 4. What the tests check
 
-Тесты лежат в `GameLauncher.Tests` и запускаются при сборке установщика. Настоящие Steam, Epic и джойстики для них не нужны.
+The tests are in `GameLauncher.Tests` and run when building the installer. They do not need real Steam, Epic or controllers.
 
 **Epic Games** (`EpicTests.cs`)
 
-| Тест | Что проверяет |
+| Test | What it checks |
 |---|---|
-| `Installations_log_keeps_latest_entry_and_drops_deleted` | из журнала установок берётся последняя запись, удалённые игры и битые строки пропускаются |
-| `Catalog_gives_title_and_vertical_poster` | из каталога берутся название и вертикальная обложка |
-| `Old_launcher_catalog_gives_vertical_poster` | то же для каталога в старом формате |
-| `Store_search_takes_only_matching_titles_exact_first` | при поиске обложки берутся только подходящие названия, точное — первым |
-| `Folder_entry_becomes_epic_game_without_duplicate` | игра, добавленная из папки и найденная в Epic, не задваивается и остаётся в избранном |
+| `Installations_log_keeps_latest_entry_and_drops_deleted` | the latest entry is taken from the installation log; deleted games and broken lines are skipped |
+| `Catalog_gives_title_and_vertical_poster` | title and vertical poster are taken from the catalog |
+| `Old_launcher_catalog_gives_vertical_poster` | same for the old-format catalog |
+| `Store_search_takes_only_matching_titles_exact_first` | cover search takes only matching titles, exact match first |
+| `Folder_entry_becomes_epic_game_without_duplicate` | a game added from a folder and also found in Epic is not duplicated and stays in favorites |
 
-**Поиск игр** (`ScannerTests.cs`)
+**Game search** (`ScannerTests.cs`)
 
-| Тест | Что проверяет |
+| Test | What it checks |
 |---|---|
-| `Steam_manifest_is_parsed` | из файла игры Steam читаются название, папка и ссылка запуска |
-| `Steam_library_folders_are_parsed_with_escaped_slashes` | находятся все папки библиотеки Steam |
-| `Steam_tools_are_not_games` | OBS, Wallpaper Engine, Proton и другие программы Steam не попадают в список |
-| `Epic_manifest_is_parsed` | из файла игры Epic читаются название и путь к программе |
-| `Epic_addon_and_broken_file_are_skipped` | дополнения и повреждённые файлы не попадают в список |
-| `Picker_prefers_game_exe_over_installers_and_helpers` | запускается сама игра, а не установщик или служебная программа |
-| `Each_subfolder_is_one_game` | каждая подпапка с программой считается отдельной игрой |
-| `Folder_with_its_own_exe_is_a_single_game` | папка со своей программой — одна игра |
-| `Steam_folders_get_steam_badge` | игры из папки Steam получают значок Steam |
-| `Egstore_folder_gets_epic_badge_and_others_get_none` | значок Epic получают только игры Epic |
-| `Merge_keeps_games_on_a_disconnected_drive` | игры на отключённом диске не пропадают из списка |
-| `Merge_keeps_user_edits_and_removes_only_deleted_games` | при обновлении списка сохраняются своё название и избранное, убираются только удалённые игры |
+| `Steam_manifest_is_parsed` | title, folder and launch link are read from a Steam game file |
+| `Steam_library_folders_are_parsed_with_escaped_slashes` | all Steam library folders are found |
+| `Steam_tools_are_not_games` | OBS, Wallpaper Engine, Proton and other Steam programs do not get into the list |
+| `Epic_manifest_is_parsed` | title and executable path are read from an Epic game file |
+| `Epic_addon_and_broken_file_are_skipped` | add-ons and corrupted files do not get into the list |
+| `Picker_prefers_game_exe_over_installers_and_helpers` | the game itself is launched, not an installer or helper program |
+| `Each_subfolder_is_one_game` | each subfolder with an executable is a separate game |
+| `Folder_with_its_own_exe_is_a_single_game` | a folder with its own executable is one game |
+| `Steam_folders_get_steam_badge` | games from a Steam folder get the Steam badge |
+| `Egstore_folder_gets_epic_badge_and_others_get_none` | only Epic games get the Epic badge |
+| `Merge_keeps_games_on_a_disconnected_drive` | games on a disconnected drive stay in the list |
+| `Merge_keeps_user_edits_and_removes_only_deleted_games` | on refresh, custom titles and favorites are kept; only deleted games are removed |
 
-**Кнопка Xbox, список и сетка** (`LogicTests.cs`)
+**Xbox button, list and grid** (`LogicTests.cs`)
 
-| Тест | Что проверяет |
+| Test | What it checks |
 |---|---|
-| `Outside_a_game_a_press_fires_once_immediately` | вне игры кнопка Xbox срабатывает сразу и один раз |
-| `In_a_game_a_short_press_is_ignored` | в игре короткое нажатие не открывает OneHub |
-| `In_a_game_holding_fires_once` | в игре удержание срабатывает один раз |
-| `Query_hides_hidden_games_and_filters_by_search_and_source` | скрытые игры не видны, поиск и фильтр по магазину работают |
-| `Epic_filter_includes_games_added_from_own_folder` | фильтр Epic показывает и игры Epic, добавленные из своей папки |
-| `Wide_screen_shows_six_large_or_eight_medium_posters_in_a_row` | на широком экране в ряду 6 крупных или 8 средних обложек |
-| `Posters_have_three_to_four_ratio` | обложки имеют пропорцию 3:4 |
+| `Outside_a_game_a_press_fires_once_immediately` | outside a game the Xbox button fires immediately, once |
+| `In_a_game_a_short_press_is_ignored` | in a game a short press does not open OneHub |
+| `In_a_game_holding_fires_once` | in a game holding fires once |
+| `Query_hides_hidden_games_and_filters_by_search_and_source` | hidden games are not shown; search and store filter work |
+| `Epic_filter_includes_games_added_from_own_folder` | the Epic filter also shows Epic games added from their own folder |
+| `Wide_screen_shows_six_large_or_eight_medium_posters_in_a_row` | on a wide screen a row holds 6 large or 8 medium posters |
+| `Posters_have_three_to_four_ratio` | posters have a 3:4 aspect ratio |
 
-**Тип приложений Steam** (`SteamAppInfoTests.cs`)
+**Steam app type** (`SteamAppInfoTests.cs`)
 
-| Тест | Что проверяет |
+| Test | What it checks |
 |---|---|
-| `Types_are_read_from_inline_keys` | тип приложения читается из старого `appinfo.vdf` |
-| `Types_are_read_with_string_table` | то же для формата с таблицей имён |
-| `Unknown_format_gives_null` | непонятный файл не ломает поиск |
-| `Only_games_and_demos_are_games` | игрой считаются только «game» и «demo» |
-| `Type_is_found_after_appid_in_a_shard` | тип читается из новых файлов `appinfo_XX.vdf` |
+| `Types_are_read_from_inline_keys` | app type is read from the old `appinfo.vdf` |
+| `Types_are_read_with_string_table` | same for the format with a name table |
+| `Unknown_format_gives_null` | an unrecognized file does not break the search |
+| `Only_games_and_demos_are_games` | only "game" and "demo" count as games |
+| `Type_is_found_after_appid_in_a_shard` | type is read from the new `appinfo_XX.vdf` files |
 
-**Лаунчеры Minecraft** (`MinecraftTests.cs`)
+**Minecraft launchers** (`MinecraftTests.cs`)
 
-| Тест | Что проверяет |
+| Test | What it checks |
 |---|---|
-| `Launchers_are_recognized_by_shortcut_or_program_name` | лаунчеры Minecraft отличаются от других программ и удаляющих файлов |
-| `Shortcut_with_arguments_is_launched_itself` | ярлык с параметрами запускается как есть |
-| `Store_launcher_stays_in_library_while_installed` | лаунчер из Microsoft Store не пропадает из списка, пока установлен |
+| `Launchers_are_recognized_by_shortcut_or_program_name` | Minecraft launchers are told apart from other programs and uninstall files |
+| `Shortcut_with_arguments_is_launched_itself` | a shortcut with arguments is launched as is |
+| `Store_launcher_stays_in_library_while_installed` | a Microsoft Store launcher stays in the list while installed |
 
-**Сенсорная панель PlayStation** (`TouchTests.cs`)
+**PlayStation touchpad** (`TouchTests.cs`)
 
-| Тест | Что проверяет |
+| Test | What it checks |
 |---|---|
-| `Swipe_steps_once_per_distance_and_restarts_after_lifting` | движение пальца переключает игры по шагам, новое касание не даёт скачка |
-| `Touch_position_is_read_from_the_report` | положение пальца верно читается у DualShock 4 и DualSense |
+| `Swipe_steps_once_per_distance_and_restarts_after_lifting` | finger movement switches games in steps; a new touch does not cause a jump |
+| `Touch_position_is_read_from_the_report` | finger position is read correctly on DualShock 4 and DualSense |
 
-**Кнопка Guide в Steam** (`SteamGuideTests.cs`)
+**Steam Guide button** (`SteamGuideTests.cs`)
 
-| Тест | Что проверяет |
+| Test | What it checks |
 |---|---|
-| `Changes_only_the_guide_line` | в настройках Steam меняется только одна строка, незнакомый файл не трогается |
-| `Turns_the_button_off_and_on_in_steam_files` | настройка выключается и включается (на временной копии файлов) |
+| `Changes_only_the_guide_line` | only one line changes in Steam settings; an unfamiliar file is left alone |
+| `Turns_the_button_off_and_on_in_steam_files` | the setting is turned off and on (on a temporary copy of the files) |
+
+**Interface language** (`StringsTests.cs`)
+
+| Test | What it checks |
+|---|---|
+| `Language_comes_from_installer_then_windows` | the installer's choice wins over the Windows language; without it, Russian Windows gives Russian and anything else gives English |

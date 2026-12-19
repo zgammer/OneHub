@@ -21,7 +21,7 @@ public sealed class GameViewModel(Game game) : ObservableObject
         GameSource.Steam => "Steam",
         GameSource.Epic => "Epic Games",
         GameSource.Gog => "GOG",
-        _ => "Свои игры",
+        _ => Strings.CustomGames,
     };
 
     public ImageSource? Cover

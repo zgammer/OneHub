@@ -11,17 +11,15 @@ namespace GameLauncher.Views;
 
 public partial class MainWindow
 {
-    private const string GameBarHint =
-        "Windows тоже реагирует на кнопку Xbox и открывает Game Bar. " +
-        "Отключите это: Параметры → Игры → Game Bar → «Разрешить геймпаду открывать Game Bar».";
+    private static string GameBarHint => Strings.GameBarHint;
 
-    public void ShowError(string message) => _ = _overlay.MessageAsync("Ошибка", message);
+    public void ShowError(string message) => _ = _overlay.MessageAsync(Strings.Error, message);
 
     public async Task FirstRunAsync()
     {
         await _vm.ScanAsync();
         FocusGrid();
-        await _overlay.MessageAsync("Кнопка Xbox", GameBarHint);
+        await _overlay.MessageAsync(Strings.XboxButton, GameBarHint);
     }
 
     /// <summary>Поиск при запуске программы: не мешает и не сбивает выбранную игру.</summary>
@@ -46,7 +44,7 @@ public partial class MainWindow
         }
         catch (Exception e) when (e is Win32Exception or FileNotFoundException or InvalidOperationException)
         {
-            ShowError($"Не удалось запустить «{item.Name}». {e.Message}");
+            ShowError(Strings.LaunchFailed(item.Name, e.Message));
             return;
         }
         item.Game.LastPlayed = DateTime.Now;
@@ -61,9 +59,8 @@ public partial class MainWindow
 
     public async Task FindGamesAsync()
     {
-        var choice = await _overlay.MenuAsync("Найти игры",
-            "Найти автоматически", "Указать папку с играми", "Указать файл игры (.exe)",
-            "Добавить лаунчер Minecraft");
+        var choice = await _overlay.MenuAsync(Strings.FindGames,
+            Strings.AutoFind, Strings.PickFolder, Strings.PickExe, Strings.AddMinecraft);
 
         if (choice == 0)
         {
@@ -72,19 +69,19 @@ public partial class MainWindow
         }
         else if (choice == 1)
         {
-            var folder = await _overlay.PickPathAsync("Папка с играми", PickKind.Folder);
+            var folder = await _overlay.PickPathAsync(Strings.GamesFolder, PickKind.Folder);
             if (folder is null) return;
             if (!_store.Settings.Folders.Contains(folder, StringComparer.OrdinalIgnoreCase))
                 _store.Settings.Folders.Add(folder);
             _store.Save();
             if (await _vm.ScanAsync() == 0)
-                await _overlay.MessageAsync("Новых игр нет", "В этой папке не найдено новых запускаемых файлов.");
+                await _overlay.MessageAsync(Strings.NoNewGames, Strings.NoNewGamesText);
             else
                 FocusGrid();
         }
         else if (choice == 2)
         {
-            var file = await _overlay.PickPathAsync("Файл игры", PickKind.Exe);
+            var file = await _overlay.PickPathAsync(Strings.GameFile, PickKind.Exe);
             if (file is null) return;
             AddGame(FolderScanner.FromFile(file));
         }
@@ -99,12 +96,11 @@ public partial class MainWindow
         var launchers = await Task.Run(MinecraftLaunchers.Find);
         if (launchers.Count == 0)
         {
-            await _overlay.MessageAsync("Лаунчер не найден",
-                "Установите лаунчер Minecraft или добавьте его через «Указать файл игры (.exe)».");
+            await _overlay.MessageAsync(Strings.LauncherNotFound, Strings.LauncherNotFoundText);
             return;
         }
 
-        var choice = await _overlay.MenuAsync("Лаунчер Minecraft", launchers.Select(g => g.Name).ToArray());
+        var choice = await _overlay.MenuAsync(Strings.MinecraftLauncher, launchers.Select(g => g.Name).ToArray());
         if (choice >= 0) AddGame(launchers[choice]);
     }
 
@@ -123,7 +119,7 @@ public partial class MainWindow
         }
         _store.Save();
         _vm.Refresh();
-        _vm.Status = "Игра добавлена: " + (existing ?? game).DisplayName;
+        _vm.Status = Strings.GameAdded((existing ?? game).DisplayName);
         _ = _vm.LoadCoversAsync();
     }
 
@@ -133,14 +129,14 @@ public partial class MainWindow
     {
         var game = item.Game;
         var choice = await _overlay.MenuAsync(item.Name,
-            "Запустить",
-            game.Favorite ? "Убрать из избранного" : "Добавить в избранное",
-            "Переименовать",
-            "Выбрать другой .exe",
-            "Открыть папку",
-            "Сменить обложку",
-            game.Hidden ? "Вернуть из скрытых" : "Скрыть",
-            "Удалить из библиотеки");
+            Strings.Launch,
+            game.Favorite ? Strings.RemoveFavorite : Strings.AddFavorite,
+            Strings.Rename,
+            Strings.ChooseOtherExe,
+            Strings.OpenFolder,
+            Strings.ChangeCover,
+            game.Hidden ? Strings.Unhide : Strings.Hide,
+            Strings.RemoveFromLibrary);
 
         switch (choice)
         {
@@ -151,12 +147,12 @@ public partial class MainWindow
                 game.Favorite = !game.Favorite;
                 break;
             case 2:
-                var name = await _overlay.PromptAsync("Название игры", game.DisplayName);
+                var name = await _overlay.PromptAsync(Strings.GameName, game.DisplayName);
                 if (name is null) return;
                 game.CustomName = name.Length == 0 || name == game.Name ? null : name;
                 break;
             case 3:
-                var exe = await _overlay.PickPathAsync("Запускаемый файл", PickKind.Exe, game.InstallDir);
+                var exe = await _overlay.PickPathAsync(Strings.LaunchFile, PickKind.Exe, game.InstallDir);
                 if (exe is null) return;
                 game.ExeOverride = exe;
                 break;
@@ -164,7 +160,7 @@ public partial class MainWindow
                 OpenFolder(game);
                 return;
             case 5:
-                var image = await _overlay.PickPathAsync("Картинка обложки", PickKind.Image);
+                var image = await _overlay.PickPathAsync(Strings.CoverImage, PickKind.Image);
                 if (image is null) return;
                 await _covers.SetCustomAsync(game, image);
                 break;
@@ -172,15 +168,15 @@ public partial class MainWindow
                 game.Hidden = !game.Hidden;
                 break;
             case 7:
-                var sure = await _overlay.MenuAsync($"Удалить «{item.Name}» из библиотеки?",
-                    "Удалить", "Отмена");
+                var sure = await _overlay.MenuAsync(Strings.ConfirmRemove(item.Name),
+                    Strings.Remove, Strings.Cancel);
                 if (sure != 0) return;
                 // Игра на диске остаётся нетронутой; автопоиск её больше не добавит.
                 _store.Games.Remove(game);
                 _store.Settings.RemovedIds.Add(game.Id);
                 _store.Save();
                 _vm.Refresh();
-                _vm.Status = "Удалено из библиотеки: " + item.Name;
+                _vm.Status = Strings.GameRemoved(item.Name);
                 FocusGrid();
                 return;
             default:
@@ -200,15 +196,15 @@ public partial class MainWindow
         if (Directory.Exists(folder))
             Process.Start(new ProcessStartInfo(folder) { UseShellExecute = true })?.Dispose();
         else
-            ShowError("Папка игры не найдена.");
+            ShowError(Strings.FolderNotFound);
     }
 
     // ---------- вид и фильтр ----------
 
     private async void View_Click(object sender, RoutedEventArgs e)
     {
-        var choice = await _overlay.ChoiceAsync("Вид", (int)_store.Settings.Grid,
-            "Крупная сетка", "Средняя сетка", "Мелкая сетка");
+        var choice = await _overlay.ChoiceAsync(Strings.ViewTip, (int)_store.Settings.Grid,
+            Strings.LargeGrid, Strings.MediumGrid, Strings.SmallGrid);
         if (choice < 0) return;
         _store.Settings.Grid = (GridSize)choice;
         _store.Save();
@@ -243,25 +239,25 @@ public partial class MainWindow
             panel.Children.Add(radio);
         }
 
-        panel.Children.Add(Dialogs.Note("Источник (ничего не отмечено — показаны все)"));
+        panel.Children.Add(Dialogs.Note(Strings.SourceNote));
         foreach (var (source, text) in new[]
                  {
                      (GameSource.Steam, "Steam"), (GameSource.Epic, "Epic Games"), (GameSource.Gog, "GOG"),
-                     (GameSource.Folder, "Из своих папок"), (GameSource.File, "Добавленные файлы"),
+                     (GameSource.Folder, Strings.FromFolders), (GameSource.File, Strings.AddedFiles),
                  })
             Check(text, settings.Sources.Contains(source),
                 on => { if (on) settings.Sources.Add(source); else settings.Sources.Remove(source); });
 
-        panel.Children.Add(Dialogs.Note("Показывать"));
-        Check("Только избранное", settings.FavoritesOnly, on => settings.FavoritesOnly = on);
-        Check("Скрытые игры", settings.ShowHidden, on => settings.ShowHidden = on);
+        panel.Children.Add(Dialogs.Note(Strings.Show));
+        Check(Strings.FavoritesOnly, settings.FavoritesOnly, on => settings.FavoritesOnly = on);
+        Check(Strings.HiddenGames, settings.ShowHidden, on => settings.ShowHidden = on);
 
-        panel.Children.Add(Dialogs.Note("Сортировка"));
-        Sort("По названию", SortMode.Name);
-        Sort("Недавно запущенные", SortMode.RecentlyPlayed);
-        Sort("Недавно добавленные", SortMode.RecentlyAdded);
+        panel.Children.Add(Dialogs.Note(Strings.Sorting));
+        Sort(Strings.ByName, SortMode.Name);
+        Sort(Strings.RecentlyPlayed, SortMode.RecentlyPlayed);
+        Sort(Strings.RecentlyAdded, SortMode.RecentlyAdded);
 
-        var reset = Dialogs.MenuButton("Сбросить фильтр", () =>
+        var reset = Dialogs.MenuButton(Strings.ResetFilter, () =>
         {
             settings.Sources.Clear();
             settings.FavoritesOnly = false;
@@ -271,7 +267,7 @@ public partial class MainWindow
         });
         reset.Style = (Style)FindResource("DangerButton");
         panel.Children.Add(reset);
-        _overlay.Open("Фильтр и сортировка", panel);
+        _overlay.Open(Strings.FilterAndSort, panel);
         // Кнопки «Готово» нет: мышью панель закрывается щелчком мимо неё.
         _overlay.ClosesOnOutsideClick = true;
     }

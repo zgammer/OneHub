@@ -1,6 +1,6 @@
 ﻿; Установщик OneHub (Inno Setup 6). Собирается скриптом build-installer.ps1.
 #define AppName "OneHub"
-#define AppVersion "1.1.8"
+#define AppVersion "1.1.9"
 #define AppExe "OneHub.exe"
 
 [Setup]
@@ -27,14 +27,48 @@ OutputBaseFilename=OneHub-Setup-{#AppVersion}
 AppMutex=OneHub.SingleInstance
 
 [Languages]
+Name: "en"; MessagesFile: "compiler:Default.isl"
 Name: "ru"; MessagesFile: "compiler:Languages\Russian.isl"
 
+[Messages]
+ru.SelectLanguageLabel=Выберите язык, который вам удобен
+
+[CustomMessages]
+en.TaskAutostart=Run {#AppName} when the computer starts
+ru.TaskAutostart=Запускать {#AppName} при включении компьютера
+en.GroupAutostart=Startup:
+ru.GroupAutostart=Автозагрузка:
+en.TaskGameBar=Do not open Game Bar with the Xbox button (a Windows setting for all games)
+ru.TaskGameBar=Не открывать Game Bar кнопкой Xbox (настройка Windows для всех игр)
+en.TaskSteamGuide=Do not open Steam with the Xbox button (a running Steam will be closed)
+ru.TaskSteamGuide=Не открывать Steam кнопкой Xbox (запущенный Steam закроется)
+en.GroupXbox=Xbox button:
+ru.GroupXbox=Кнопка Xbox:
+en.SteamCloseFailed=Could not close Steam. A game may be running in it.%nClose the game and click Retry.%n%nCancel leaves the Steam setting as it is.
+ru.SteamCloseFailed=Не удалось закрыть Steam. Возможно, в нём запущена игра.%nЗакройте игру и нажмите «Повторить».%n%n«Отмена» — оставить настройку Steam как есть.
+en.UninstallTitle=Uninstall {#AppName}
+ru.UninstallTitle=Удаление {#AppName}
+en.UnSteam=Enable the Guide button in Steam (a running Steam will be closed)
+ru.UnSteam=Включить кнопку Guide в Steam (запущенный Steam закроется)
+en.UnGameBar=Enable opening Game Bar with the Xbox button
+ru.UnGameBar=Включить открытие Game Bar кнопкой Xbox
+en.UnAll=Delete everything (library, settings, covers)
+ru.UnAll=Удалить полностью (библиотека, настройки, обложки)
+en.UnOk=Uninstall
+ru.UnOk=Удалить
+en.UnCancel=Cancel
+ru.UnCancel=Отмена
+en.UnDoneAll={#AppName} was completely removed.
+ru.UnDoneAll={#AppName} полностью удален.
+en.UnDone={#AppName} was removed.
+ru.UnDone={#AppName} удален.
+
 [Tasks]
-Name: "autostart"; Description: "Запускать {#AppName} при включении компьютера"; GroupDescription: "Автозагрузка:"
+Name: "autostart"; Description: "{cm:TaskAutostart}"; GroupDescription: "{cm:GroupAutostart}"
 Name: "desktopicon";Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{cm:AdditionalIcons}"
 
-Name: "gamebar"; Description: "Не открывать Game Bar кнопкой Xbox (настройка Windows для всех игр)"; GroupDescription: "Кнопка Xbox:"
-Name: "steamguide"; Description: "Не открывать Steam кнопкой Xbox (запущенный Steam закроется)"; GroupDescription: "Кнопка Xbox:"; Flags: unchecked; Check: SteamInstalled
+Name: "gamebar"; Description: "{cm:TaskGameBar}"; GroupDescription: "{cm:GroupXbox}"
+Name: "steamguide"; Description: "{cm:TaskSteamGuide}"; GroupDescription: "{cm:GroupXbox}"; Flags: unchecked; Check: SteamInstalled
 
 [Files]
 Source: "..\dist\{#AppExe}"; DestDir: "{app}"; Flags: ignoreversion
@@ -51,6 +85,8 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: 
 Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Explorer\StartupApproved\Run"; ValueType: none; ValueName: "{#AppName}"; Flags: deletevalue; Tasks: autostart
 ; Чтобы при первом запуске программа не включила автозагрузку вопреки выбору.
 Root: HKCU; Subkey: "Software\{#AppName}"; ValueType: dword; ValueName: "AutostartChosen"; ValueData: "1"; Flags: uninsdeletekey
+; Язык интерфейса программы: тот, что выбран в первом окне установщика.
+Root: HKCU; Subkey: "Software\{#AppName}"; ValueType: string; ValueName: "Language"; ValueData: "{language}"
 
 [Run]
 Filename: "{app}\{#AppExe}"; Description: "{cm:LaunchProgram,{#AppName}}"; Flags: nowait postinstall skipifsilent
@@ -77,9 +113,7 @@ procedure ChangeSteamGuide(Parameter: String);
 begin
   while RunSteamGuide(Parameter) = 2 do
   begin
-    if SuppressibleMsgBox('Не удалось закрыть Steam. Возможно, в нём запущена игра.' + #13#10 +
-        'Закройте игру и нажмите «Повторить».' + #13#10 + #13#10 +
-        '«Отмена» — оставить настройку Steam как есть.',
+    if SuppressibleMsgBox(CustomMessage('SteamCloseFailed'),
         mbInformation, MB_RETRYCANCEL, IDCANCEL) <> IDRETRY then
       Break;
   end;
@@ -152,16 +186,16 @@ var
 begin
   Form := CreateCustomForm(ScaleX(440), ScaleY(170), False, False);
   try
-    Form.Caption := 'Удаление {#AppName}';
+    Form.Caption := ExpandConstant('{cm:UninstallTitle}');
 
-    Steam := AddCheckBox(Form, 16, 'Включить кнопку Guide в Steam (запущенный Steam закроется)');
+    Steam := AddCheckBox(Form, 16, ExpandConstant('{cm:UnSteam}'));
     Steam.Enabled := SteamInstalled;
-    GameBar := AddCheckBox(Form, 44, 'Включить открытие Game Bar кнопкой Xbox');
-    All := AddCheckBox(Form, 84, 'Удалить полностью (библиотека, настройки, обложки)');
+    GameBar := AddCheckBox(Form, 44, ExpandConstant('{cm:UnGameBar}'));
+    All := AddCheckBox(Form, 84, ExpandConstant('{cm:UnAll}'));
 
-    Ok := AddButton(Form, 224, 'Удалить', mrOk);
+    Ok := AddButton(Form, 224, ExpandConstant('{cm:UnOk}'), mrOk);
     Ok.Default := True;
-    Cancel := AddButton(Form, 328, 'Отмена', mrCancel);
+    Cancel := AddButton(Form, 328, ExpandConstant('{cm:UnCancel}'), mrCancel);
     Cancel.Cancel := True;
 
     Result := Form.ShowModal = mrOk;
@@ -210,8 +244,8 @@ begin
   if (CurUninstallStep = usDone) and AskUser then
   begin
     if RemoveAll then
-      MsgBox('{#AppName} полностью удален.', mbInformation, MB_OK)
+      MsgBox(ExpandConstant('{cm:UnDoneAll}'), mbInformation, MB_OK)
     else
-      MsgBox('{#AppName} удален.', mbInformation, MB_OK);
+      MsgBox(ExpandConstant('{cm:UnDone}'), mbInformation, MB_OK);
   end;
 end;

@@ -30,12 +30,12 @@ public static class GameRunner
         // добавлены как «своя папка», иначе пропадают сохранения и язык.
         var target = game.ExeOverride ?? EpicLibrary.Find(game.InstallDir)?.LaunchUri
                      ?? game.LaunchUri ?? game.ExePath
-                     ?? throw new FileNotFoundException("Для игры не найден запускаемый файл.");
+                     ?? throw new FileNotFoundException(Strings.NoLaunchFile);
         var start = new ProcessStartInfo(target) { UseShellExecute = true };
         if (File.Exists(target))
             start.WorkingDirectory = Path.GetDirectoryName(target)!;
         else if (!target.Contains("://") && !target.StartsWith("shell:"))
-            throw new FileNotFoundException($"Файл не найден: {target}");
+            throw new FileNotFoundException(Strings.FileNotFound(target));
         Process.Start(start)?.Dispose();
     }
 
