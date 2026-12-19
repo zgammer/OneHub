@@ -66,6 +66,7 @@
             <Setter Property="FocusVisualStyle" Value="{x:Null}" />
             <Setter Property="RenderTransformOrigin" Value="0.5,0.5" />
             <EventSetter Event="MouseEnter" Handler="Card_MouseEnter" />
+            <EventSetter Event="PreviewMouseLeftButtonDown" Handler="Card_MouseDown" />
             <EventSetter Event="MouseLeftButtonUp" Handler="Card_Click" />
             <EventSetter Event="MouseRightButtonUp" Handler="Card_RightClick" />
             <Setter Property="Template">

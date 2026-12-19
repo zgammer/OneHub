@@ -177,8 +177,17 @@ public partial class MainWindow : Window
 
     private void Card_MouseEnter(object sender, MouseEventArgs e) => ((ListBoxItem)sender).IsSelected = true;
 
+    // Игра запускается, только если кнопку нажали и отпустили на одной карточке. Иначе двойной клик
+    // в окне выбора файла (оно закрывается на нажатии) запускал игру под курсором при отпускании.
+    private object? _pressedCard;
+
+    private void Card_MouseDown(object sender, MouseButtonEventArgs e) => _pressedCard = sender;
+
     private void Card_Click(object sender, MouseButtonEventArgs e)
     {
+        var pressed = _pressedCard;
+        _pressedCard = null;
+        if (!ReferenceEquals(pressed, sender)) return;
         if (((ListBoxItem)sender).DataContext is GameViewModel game) Launch(game);
     }
 

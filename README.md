@@ -51,7 +51,7 @@ dotnet run --project GameLauncher
 
 | Что собрали | Где лежит |
 |---|---|
-| Установщик | `installer\output\OneHub-Setup-1.1.7.exe` |
+| Установщик | `installer\output\OneHub-Setup-1.1.8.exe` |
 | Программа без установщика | `dist\OneHub.exe` |
 
 `OneHub.exe` работает сам по себе: .NET на компьютере для него не нужен.
