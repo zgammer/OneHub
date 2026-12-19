@@ -11,6 +11,9 @@ public static class Strings
 {
     public static bool IsRussian { get; private set; } = true;
 
+    /// <summary>Для тестов: переключает язык без реестра.</summary>
+    public static void Use(bool russian) => IsRussian = russian;
+
     /// <summary>Вызывается один раз при старте, до создания окон.</summary>
     public static void Init()
     {

@@ -226,3 +226,5 @@ The tests are in `GameLauncher.Tests` and run when building the installer. They 
 | Test | What it checks |
 |---|---|
 | `Language_comes_from_installer_then_windows` | the installer's choice wins over the Windows language; without it, Russian Windows gives Russian and anything else gives English |
+| `English_has_no_cyrillic_and_nothing_is_empty` | no interface text is empty, and the English texts contain no Russian letters (catches a forgotten translation) |
+| `Russian_is_filled_and_differs_from_english` | the Russian set is complete and almost every text differs from the English one |

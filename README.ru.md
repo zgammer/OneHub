@@ -220,3 +220,11 @@ dotnet run --project GameLauncher
 |---|---|
 | `Changes_only_the_guide_line` | в настройках Steam меняется только одна строка, незнакомый файл не трогается |
 | `Turns_the_button_off_and_on_in_steam_files` | настройка выключается и включается (на временной копии файлов) |
+
+**Язык интерфейса** (`StringsTests.cs`)
+
+| Тест | Что проверяет |
+|---|---|
+| `Language_comes_from_installer_then_windows` | выбор установщика важнее языка Windows; без него русская система даёт русский, остальные английский |
+| `English_has_no_cyrillic_and_nothing_is_empty` | ни один текст интерфейса не пустой, в английских нет русских букв (ловит забытый перевод) |
+| `Russian_is_filled_and_differs_from_english` | русский набор полный, почти все тексты отличаются от английских |
