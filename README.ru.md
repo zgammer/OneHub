@@ -12,7 +12,7 @@
 
 ## Установка и запуск
 
-актуальная версия установщика OneHub [OneHub-Setup-1.1.9.exe](https://github.com/zgammer/OneHub/releases/download/v1.1.9/OneHub-Setup-1.1.9.exe)
+актуальная версия установщика OneHub [OneHub-Setup-1.2.0.exe](https://github.com/zgammer/OneHub/releases/download/v1.2.0/OneHub-Setup-1.2.0.exe)
 
 > **Windows может показать предупреждение** «Система Windows защитила ваш компьютер».
 > Так бывает, потому что у OneHub нет платной цифровой подписи.
@@ -139,7 +139,7 @@ dotnet run --project GameLauncher
 
 | Что собрали | Где лежит |
 |---|---|
-| Установщик | `installer\output\OneHub-Setup-1.1.9.exe` |
+| Установщик | `installer\output\OneHub-Setup-1.2.0.exe` |
 | Программа без установщика | `dist\OneHub.exe` |
 
 `OneHub.exe` работает сам по себе: .NET на компьютере для него не нужен.

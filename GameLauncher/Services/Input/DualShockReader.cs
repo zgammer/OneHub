@@ -19,6 +19,9 @@ public sealed class DualShockReader
     private readonly object _lock = new();
     private readonly Dictionary<string, Snapshot> _devices = new();
     private readonly ConcurrentQueue<PadButton> _swipes = new();
+    // Устройства, про которые уже известно, что это не геймпад Sony: повторно их не открываем,
+    // иначе опрос раз в две секунды копит мусор в памяти.
+    private readonly HashSet<string> _others = new();
 
     /// <summary>Забирает очередное движение по сенсорной панели.</summary>
     public bool TryTakeSwipe(out PadButton direction) => _swipes.TryDequeue(out direction);
@@ -164,7 +167,7 @@ public sealed class DualShockReader
 
     // ---------- HID ----------
 
-    private static IEnumerable<(string Path, ushort Product)> EnumerateDevices()
+    private IEnumerable<(string Path, ushort Product)> EnumerateDevices()
     {
         HidD_GetHidGuid(out var guid);
         var set = SetupDiGetClassDevs(ref guid, null, IntPtr.Zero, 0x12 /* PRESENT | DEVICEINTERFACE */);
@@ -175,7 +178,7 @@ public sealed class DualShockReader
             for (uint i = 0; SetupDiEnumDeviceInterfaces(set, IntPtr.Zero, ref guid, i, ref data); i++)
             {
                 var path = GetPath(set, ref data);
-                if (path is null) continue;
+                if (path is null || _others.Contains(path)) continue;
                 // Нужны только идентификаторы — доступ к устройству для этого не требуется.
                 using var probe = CreateFile(path, 0, 3, IntPtr.Zero, 3, 0, IntPtr.Zero);
                 if (probe.IsInvalid) continue;
@@ -183,6 +186,8 @@ public sealed class DualShockReader
                 if (!HidD_GetAttributes(probe, ref attrs)) continue;
                 if (attrs.VendorId == SonyVendor && Products.Contains(attrs.ProductId))
                     yield return (path, attrs.ProductId);
+                else
+                    _others.Add(path);
             }
         }
         finally

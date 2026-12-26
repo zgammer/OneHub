@@ -14,7 +14,7 @@ A game launcher for Windows. It runs in the background and gathers your games in
 
 ## Installation and launch
 
-Latest installer: [OneHub-Setup-1.1.9.exe](https://github.com/zgammer/OneHub/releases/download/v1.1.9/OneHub-Setup-1.1.9.exe)
+Latest installer: [OneHub-Setup-1.2.0.exe](https://github.com/zgammer/OneHub/releases/download/v1.2.0/OneHub-Setup-1.2.0.exe)
 
 > **Windows may show a warning**: "Windows protected your PC".
 > This happens because OneHub has no paid digital signature.
@@ -139,7 +139,7 @@ Paths are relative to the project folder.
 
 | What you built | Where it is |
 |---|---|
-| Installer | `installer\output\OneHub-Setup-1.1.9.exe` |
+| Installer | `installer\output\OneHub-Setup-1.2.0.exe` |
 | Program without installer | `dist\OneHub.exe` |
 
 `OneHub.exe` is self-contained: .NET is not needed on the computer.

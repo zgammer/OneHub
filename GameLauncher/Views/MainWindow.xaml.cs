@@ -20,6 +20,9 @@ public partial class MainWindow : Window
 
     private InputKind _device = InputKind.Xbox;
 
+    // Опрос геймпадов понемногу набирает память, поэтому в трее она периодически очищается.
+    private readonly DispatcherTimer _trimTimer = new() { Interval = TimeSpan.FromMinutes(2) };
+
     /// <summary>Какой геймпад использовать для подсказок, пока рука не легла на клавиатуру.</summary>
     public InputKind PadDevice { get; set; } = InputKind.Xbox;
 
@@ -45,6 +48,8 @@ public partial class MainWindow : Window
         };
 
         _vm.Suspend(); // окно ещё не показано
+        _trimTimer.Tick += (_, _) => MemoryTrimmer.Trim();
+        _trimTimer.Start();
         IsVisibleChanged += (_, args) => OnVisibilityChanged((bool)args.NewValue);
 
         PreviewKeyDown += OnKeyDown;
@@ -76,6 +81,7 @@ public partial class MainWindow : Window
     {
         if (visible)
         {
+            _trimTimer.Stop();
             _vm.Resume();
             var index = _vm.Games.ToList().FindIndex(g => g.Game.Id == _selectedBeforeHide);
             if (index >= 0) GameList.SelectedIndex = index;
@@ -84,6 +90,7 @@ public partial class MainWindow : Window
 
         _selectedBeforeHide = SelectedGame?.Game.Id;
         _vm.Suspend();
+        _trimTimer.Start();
         // Когда сборка мусора и очистка пройдут после закрытия окна, картинки уже не нужны.
         Dispatcher.BeginInvoke(DispatcherPriority.ApplicationIdle, MemoryTrimmer.Trim);
     }
