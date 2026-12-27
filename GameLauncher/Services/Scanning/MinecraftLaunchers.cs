@@ -16,7 +16,7 @@ public static class MinecraftLaunchers
     {
         "minecraftlauncher", "prismlauncher", "polymc", "multimc", "tlauncher", "legacylauncher",
         "curseforge", "modrinth", "lunarclient", "badlion", "atlauncher", "gdlauncher", "hmcl",
-        "sklauncher", "xmcl", "technic", "pineconemc",
+        "sklauncher", "xmcl", "technic", "pineconemc", "freesm",
     };
 
     /// <summary>Подходит ли ярлык: по его названию или по имени программы, на которую он ведёт.</summary>

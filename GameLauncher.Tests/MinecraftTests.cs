@@ -11,6 +11,7 @@ public class MinecraftTests
         Assert.True(MinecraftLaunchers.IsLauncher("PineconeMC", @"C:\P\elyprismlauncher.exe"));
         Assert.True(MinecraftLaunchers.IsLauncher("Minecraft Launcher", @"C:\M\MinecraftLauncher.exe"));
         Assert.True(MinecraftLaunchers.IsLauncher("Modrinth App", @"C:\M\Modrinth App.exe"));
+        Assert.True(MinecraftLaunchers.IsLauncher("Freesm Launcher", @"C:\F\freesmlauncher.exe"));
         Assert.False(MinecraftLaunchers.IsLauncher("Uninstall TLauncher", @"C:\T\unins000.exe"));
         Assert.False(MinecraftLaunchers.IsLauncher("Epic Games Launcher", @"C:\E\EpicGamesLauncher.exe"));
     }
